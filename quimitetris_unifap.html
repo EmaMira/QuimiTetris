@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>QuimiTetris — UNIFAP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           DESIGN TOKENS & PALETA DE CORES (ESTILO DOMINÓ TRIGONOMÉTRICO / UNIFAP)
+           ========================================================================== */
+        :root {
+            --bg-periwinkle: #8fa1c5;
+            --card-white: #ffffff;
+            --pill-bg: #f1f4f9;
+            --pill-border: #e2e8f0;
+            --navy-dark: #2c334a;
+            --btn-slate: #47526d;
+            --btn-slate-hover: #363f54;
+            --tile-border: #1e2433;
+            --grid-line: #cbd5e1;
+            --text-dark: #111827;
+            --text-muted: #64748b;
+            --status-green: #22c55e;
+            --footer-bg: #2c334a;
+            --font-main: 'Nunito', 'Quicksand', system-ui, -apple-system, sans-serif;
+            --font-display: 'Quicksand', 'Nunito', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-periwinkle);
+            /* Padrão SVG sem emendas desenhado à mão com vidrarias e fórmulas químicas */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' opacity='0.34'%3E%3C!-- Orbital Atômico --%3E%3Cg transform='translate(46,44)'%3E%3Cellipse rx='22' ry='9' transform='rotate(-35)'/%3E%3Cellipse rx='22' ry='9' transform='rotate(35)'/%3E%3Ccircle cx='0' cy='0' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='14' cy='-9' r='2' fill='%23ffffff'/%3E%3Ccircle cx='-13' cy='10' r='2' fill='%23ffffff'/%3E%3Cpath d='M-22,-12 Q-26,-2 -20,8' stroke-width='1.5'/%3E%3C/g%3E%3C!-- Gota H2O --%3E%3Cg transform='translate(185,48)'%3E%3Cpath d='M0,-24 C14,-6 18,4 18,12 A18,18 0 1,1 -18,12 C-18,4 -14,-6 0,-24 Z'/%3E%3Ctext x='0' y='15' fill='%23ffffff' stroke='none' font-family='Nunito, sans-serif' font-weight='800' font-size='11' text-anchor='middle'%3EH2O%3C/text%3E%3Cpath d='M-22,12 C-22,22 -14,29 -4,31' stroke-width='1.5'/%3E%3C/g%3E%3C!-- Fórmula C2H2 --%3E%3Cg transform='translate(115,108)'%3E%3Ctext x='0' y='0' fill='%23ffffff' stroke='none' font-family='Nunito, sans-serif' font-weight='800' font-size='16' text-anchor='middle'%3EC2H2%3C/text%3E%3Cpath d='M-24,6 Q0,13 24,6' stroke-width='1.5'/%3E%3C/g%3E%3C!-- Frasco Erlenmeyer --%3E%3Cg transform='translate(52,175)'%3E%3Cpath d='M-7,-24 L7,-24 M-5,-24 L-5,-12 L-20,16 C-22,20 -19,24 -14,24 L14,24 C19,24 22,20 20,16 L5,-12 L5,-24'/%3E%3Cpath d='M-13,7 Q0,11 13,7'/%3E%3Ccircle cx='-4' cy='15' r='1.5' fill='%23ffffff'/%3E%3Ccircle cx='5' cy='18' r='1.2' fill='%23ffffff'/%3E%3Cpath d='M22,-4 Q26,8 21,20' stroke-width='1.5'/%3E%3C/g%3E%3C!-- Tubo de Ensaio Inclinado --%3E%3Cg transform='translate(192,165) rotate(35)'%3E%3Crect x='-6' y='-22' width='12' height='42' rx='6'/%3E%3Cline x1='-8' y1='-22' x2='8' y2='-22'/%3E%3Cline x1='-6' y1='-2' x2='6' y2='-2'/%3E%3Cpath d='M0,25 C4,31 4,35 0,37 C-4,35 -4,31 0,25 Z'/%3E%3C/g%3E%3C!-- Bolhas decorativas --%3E%3Ccircle cx='115' cy='42' r='3'/%3E%3Ccircle cx='24' cy='112' r='2.5'/%3E%3Ccircle cx='135' cy='218' r='3.5'/%3E%3Ccircle cx='236' cy='105' r='2.5'/%3E%3Ccircle cx='98' cy='152' r='2' fill='%23ffffff'/%3E%3Ccircle cx='155' cy='76' r='2' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 260px 260px;
+            color: var(--text-dark);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           WRAPPER PRINCIPAL & TÍTULO CENTRALIZADO
+           ========================================================================== */
+        .page-container {
+            width: 100%;
+            max-width: 1060px;
+            padding: 18px 16px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .main-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 3.8vw, 2.65rem);
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+            text-align: center;
+            margin-bottom: 16px;
+            text-shadow: 0 3px 12px rgba(30, 36, 51, 0.28);
+        }
+
+        /* ==========================================================================
+           CARTÃO BRANCO CENTRAL (ESTILO TABULEIRO DO DOMINÓ)
+           ========================================================================== */
+        .game-card {
+            width: 100%;
+            background: var(--card-white);
+            border-radius: 28px;
+            box-shadow: 0 18px 45px rgba(30, 36, 51, 0.18), 0 4px 12px rgba(30, 36, 51, 0.08);
+            padding: 20px 26px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+        }
+
+        /* Barra Superior HUD em Pílulas */
+        .hud-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hud-pill {
+            background: var(--pill-bg);
+            border: 1px solid var(--pill-border);
+            border-radius: 999px;
+            padding: 7px 16px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #334155;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        .hud-pill strong {
+            font-weight: 900;
+            color: var(--text-dark);
+        }
+
+        .status-pill {
+            background: var(--navy-dark);
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 8px 22px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            box-shadow: 0 4px 12px rgba(44, 51, 74, 0.25);
+            transition: all 0.25s ease;
+        }
+
+        .status-pill.reaction-active {
+            background: #15803d;
+            transform: scale(1.04);
+        }
+
+        .status-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--status-green);
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35);
+            flex-shrink: 0;
+        }
+
+        .sound-toggle {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .sound-toggle:hover {
+            background: #e2e8f0;
+        }
+
+        /* ==========================================================================
+           ÁREA INTERNA DO CARTÃO: TABULEIRO (ESQUERDA/CENTRO) + RECEITUÁRIO (DIREITA)
+           ========================================================================== */
+        .card-body {
+            display: grid;
+            grid-template-columns: 1fr 330px;
+            gap: 28px;
+            align-items: start;
+            justify-items: center;
+            padding: 4px 10px;
+        }
+
+        .board-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .canvas-frame {
+            position: relative;
+            border: 2.5px solid var(--tile-border);
+            border-radius: 14px;
+            background: #f8fafc;
+            box-shadow: 0 8px 24px rgba(30, 36, 51, 0.12);
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            display: block;
+            background-color: #f8fafc;
+        }
+
+        /* Overlay de Início / Pausa / Fim de Jogo dentro do Tabuleiro */
+        .board-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 15;
+            transition: opacity 0.2s ease;
+        }
+
+        .board-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .overlay-tag {
+            background: #e0e7ff;
+            color: #3730a3;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 4px 14px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .board-overlay h2 {
+            font-family: var(--font-display);
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: var(--navy-dark);
+            margin-bottom: 8px;
+        }
+
+        .board-overlay p {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            line-height: 1.45;
+            margin-bottom: 16px;
+            max-width: 265px;
+        }
+
+        .overlay-summary {
+            width: 100%;
+            background: var(--pill-bg);
+            border: 1px solid var(--pill-border);
+            border-radius: 14px;
+            padding: 10px;
+            margin-bottom: 16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .overlay-summary div span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .overlay-summary div strong {
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: var(--navy-dark);
+        }
+
+        .btn-start-overlay {
+            background: var(--navy-dark);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 26px;
+            font-family: var(--font-main);
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(44, 51, 74, 0.25);
+            transition: transform 0.15s, background 0.15s;
+        }
+
+        .btn-start-overlay:hover {
+            background: var(--btn-slate);
+            transform: translateY(-1px);
+        }
+
+        /* ==========================================================================
+           PAINEL DIREITO: RECEITUÁRIO & PRÓXIMAS PEÇAS
+           ========================================================================== */
+        .receituario-panel {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .receituario-header h2 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.2;
+        }
+
+        .receituario-header p {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #475569;
+            margin-top: 2px;
+        }
+
+        /* Caixa da Próxima Peça */
+        .next-piece-box {
+            background: var(--pill-bg);
+            border: 1.5px solid var(--pill-border);
+            border-radius: 16px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .next-piece-info span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+        }
+
+        .next-piece-info strong {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        #nextCanvas {
+            display: block;
+            background: #ffffff;
+            border-radius: 10px;
+            border: 1.5px solid var(--pill-border);
+        }
+
+        /* Lista de Receitas Moleculares (Cards com mini-bloco colorido à esquerda) */
+        .recipes-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            max-height: 365px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .recipes-stack::-webkit-scrollbar {
+            width: 5px;
+        }
+        .recipes-stack::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+
+        .recipe-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 8px;
+            border-radius: 14px;
+            transition: background 0.15s ease;
+        }
+
+        .recipe-row:hover {
+            background: var(--pill-bg);
+        }
+
+        .recipe-row.highlighted {
+            background: #dcfce7;
+            animation: pulseGreen 0.6s ease;
+        }
+
+        @keyframes pulseGreen {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .recipe-tile-badge {
+            width: 54px;
+            height: 54px;
+            flex-shrink: 0;
+            border: 2px solid var(--tile-border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.02rem;
+            color: var(--text-dark);
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 3px 0 var(--tile-border);
+        }
+
+        .recipe-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .recipe-details-title {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .recipe-pts-tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            background: #e2e8f0;
+            color: #334155;
+            padding: 1px 7px;
+            border-radius: 999px;
+        }
+
+        .recipe-details-desc {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        /* ==========================================================================
+           BOTÕES DE AÇÃO E BARRA DE PEÇAS DISPONÍVEIS (ABAIXO DO CARTÃO BRANCO)
+           ========================================================================== */
+        .controls-section {
+            margin-top: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .action-buttons-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-action {
+            background: var(--btn-slate);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 11px 18px;
+            font-family: var(--font-main);
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(30, 36, 51, 0.2);
+            transition: background 0.15s ease, transform 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-action:hover {
+            background: var(--btn-slate-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-action:active {
+            transform: translateY(1px);
+        }
+
+        .btn-action.secondary {
+            background: #5b678d;
+        }
+
+        .available-pieces-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 9px;
+            max-width: 780px;
+        }
+
+        .available-label {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--navy-dark);
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .element-tiles-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 9px;
+        }
+
+        .domino-element-card {
+            width: 58px;
+            height: 64px;
+            border: 2px solid var(--tile-border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 4px 0 var(--tile-border), 0 6px 12px rgba(30, 36, 51, 0.18);
+            cursor: help;
+            position: relative;
+            transition: transform 0.15s ease;
+        }
+
+        .domino-element-card:hover {
+            transform: translateY(-3px) scale(1.04);
+        }
+
+        .domino-element-card .el-num {
+            position: absolute;
+            top: 4px;
+            left: 6px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: rgba(17, 24, 39, 0.78);
+        }
+
+        .domino-element-card .el-noble-star {
+            position: absolute;
+            top: 3px;
+            right: 5px;
+            font-size: 0.62rem;
+            font-weight: 900;
+            color: #78350f;
+        }
+
+        .domino-element-card .el-sym {
+            font-family: var(--font-display);
+            font-size: 1.42rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1;
+            margin-top: 5px;
+        }
+
+        .domino-element-card .el-val {
+            font-size: 0.62rem;
+            font-weight: 800;
+            color: rgba(17, 24, 39, 0.82);
+            margin-top: 3px;
+        }
+
+        /* ==========================================================================
+           RODAPÉ INSTITUCIONAL UNIFAP
+           ========================================================================== */
+        .unifap-footer {
+            width: 100%;
+            background: rgba(44, 51, 74, 0.22);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            text-shadow: 0 1px 3px rgba(20, 26, 42, 0.45);
+        }
+
+        .unifap-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .unifap-logo-svg {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 5px rgba(20, 26, 42, 0.25));
+        }
+
+        .unifap-divider {
+            width: 1.5px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.45);
+            border-radius: 2px;
+        }
+
+        .unifap-dept {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            line-height: 1.15;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            font-size: 0.78rem;
+            color: #ffffff;
+        }
+
+        .footer-credits {
+            flex: 1;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            line-height: 1.45;
+            color: #ffffff;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        .footer-credits a {
+            color: #ffffff;
+            text-decoration: underline;
+            text-decoration-color: rgba(255, 255, 255, 0.6);
+            text-underline-offset: 2px;
+            transition: opacity 0.15s ease;
+        }
+
+        .footer-credits a:hover {
+            opacity: 0.85;
+        }
+
+        .footer-credits p.legal-note {
+            font-size: 0.73rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.94);
+            margin-top: 2px;
+        }
+
+        /* ==========================================================================
+           RESPONSIVIDADE MOBILE & TABLET
+           ========================================================================== */
+        @media (max-width: 860px) {
+            .card-body {
+                grid-template-columns: 1fr;
+                gap: 22px;
+            }
+
+            .receituario-panel {
+                max-width: 420px;
+            }
+
+            .recipes-stack {
+                max-height: 250px;
+            }
+
+            .hud-bar {
+                justify-content: center;
+            }
+
+            .unifap-footer {
+                flex-direction: column;
+                text-align: center;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-container">
+        <!-- TÍTULO SUPERIOR -->
+        <h1 class="main-title">QuimiTetris</h1>
+
+        <!-- CARTÃO BRANCO PRINCIPAL -->
+        <main class="game-card">
+            <!-- BARRA SUPERIOR DE STATUS EM PÍLULAS -->
+            <header class="hud-bar">
+                <div class="hud-group">
+                    <div class="hud-pill">Pontos: <strong id="scoreVal">0</strong></div>
+                    <div class="hud-pill">Nível: <strong id="levelVal">1</strong></div>
+                    <div class="hud-pill">Moléculas: <strong id="moleculesVal">0</strong></div>
+                </div>
+
+                <div class="status-pill" id="statusPill">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Pronto para Sintetizar!</span>
+                </div>
+
+                <div class="hud-group">
+                    <div class="hud-pill">Chances: <span id="chancesVal">❤️❤️❤️</span></div>
+                    <div class="hud-pill">⏱ <strong id="timerVal">00:00</strong></div>
+                    <button type="button" class="hud-pill sound-toggle" id="btnSound" title="Alternar Som">
+                        <span id="soundIcon">🔊</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- CORPO INTERNO: TABULEIRO QUÍMICO + RECEITUÁRIO -->
+            <div class="card-body">
+                <!-- TABULEIRO CENTRAL -->
+                <section class="board-area">
+                    <div class="canvas-frame">
+                        <canvas id="gameCanvas" width="300" height="480"></canvas>
+
+                        <!-- OVERLAY DE INÍCIO / PAUSA / GAME OVER -->
+                        <div id="boardOverlay" class="board-overlay">
+                            <span class="overlay-tag" id="overlayTag">Laboratório Interativo</span>
+                            <h2 id="overlayTitle">QuimiTetris</h2>
+                            <p id="overlayDesc">
+                                Encaixe os átomos coloridos para sintetizar moléculas do <strong>Receituário</strong> (H₂O, NaCl, CO₂, CH₄...). Gases nobres (He, Ne) são inertes e exigem linha completa!
+                            </p>
+                            <div id="overlaySummary" class="overlay-summary" style="display: none;">
+                                <div>
+                                    <span>Pontuação Final</span>
+                                    <strong id="finalScore">0</strong>
+                                </div>
+                                <div>
+                                    <span>Moléculas Formadas</span>
+                                    <strong id="finalMolecules">0</strong>
+                                </div>
+                            </div>
+                            <button type="button" id="btnStartGame" class="btn-start-overlay">Iniciar Partida</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- PAINEL DIREITO: RECEITUÁRIO E PRÓXIMAS PEÇAS -->
+                <aside class="receituario-panel">
+                    <div class="receituario-header">
+                        <h2>Receituário</h2>
+                        <p>Próximas Peças &amp; Compostos</p>
+                    </div>
+
+                    <div class="next-piece-box">
+                        <div class="next-piece-info">
+                            <span>Próxima Peça</span>
+                            <strong id="nextPieceLabel">Hidrogênio + Oxigênio</strong>
+                        </div>
+                        <canvas id="nextCanvas" width="96" height="46"></canvas>
+                    </div>
+
+                    <div class="recipes-stack" id="recipesList">
+                        <!-- Renderizado dinamicamente via JS -->
+                    </div>
+                </aside>
+            </div>
+        </main>
+
+        <!-- BOTÕES DE CONTROLE E PEÇAS DISPONÍVEIS (ABAIXO DO CARTÃO BRANCO) -->
+        <section class="controls-section">
+            <div class="action-buttons-row">
+                <button type="button" class="btn-action" id="btnLeft">⬅ Mover Esquerda</button>
+                <button type="button" class="btn-action" id="btnRight">Mover Direita ➡</button>
+                <button type="button" class="btn-action" id="btnRotate">↻ Girar Peça</button>
+                <button type="button" class="btn-action" id="btnDown">⬇ Descer Rápido</button>
+                <button type="button" class="btn-action" id="btnDrop">⏬ Encaixar Agora</button>
+                <button type="button" class="btn-action secondary" id="btnPause">⏸ Pausar</button>
+                <button type="button" class="btn-action secondary" id="btnRestart">🔄 Reiniciar</button>
+            </div>
+
+            <div class="available-pieces-area">
+                <span class="available-label">Peças Disponíveis (Elementos Químicos)</span>
+                <div class="element-tiles-row" id="availableTilesRow">
+                    <!-- Preenchido via JS com os 11 blocos coloridos -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- RODAPÉ INSTITUCIONAL UNIFAP -->
+    <footer class="unifap-footer">
+        <div class="unifap-brand">
+            <!-- Emblema Oficial Ciência da Computação UNIFAP -->
+            <svg class="unifap-logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Ciência da Computação UNIFAP">
+                <circle cx="50" cy="50" r="48" fill="#CCE2FF"/>
+                <!-- Pinos superiores -->
+                <rect x="33" y="13" width="3" height="7" rx="1" fill="#36416B"/>
+                <rect x="39" y="13" width="3" height="7" rx="1" fill="#36416B"/>
+                <rect x="45" y="13" width="3" height="7" rx="1" fill="#36416B"/>
+                <rect x="51" y="13" width="3" height="7" rx="1" fill="#36416B"/>
+                <rect x="57" y="13" width="3" height="7" rx="1" fill="#36416B"/>
+                <!-- Pinos inferiores -->
+                <rect x="33" y="80" width="3" height="7" rx="1" fill="#36416B"/>
+                <rect x="39" y="80" width="3" height="7" rx="1" fill="#36416B"/>
+                <rect x="45" y="80" width="3" height="7" rx="1" fill="#36416B"/>
+                <rect x="51" y="80" width="3" height="7" rx="1" fill="#36416B"/>
+                <rect x="57" y="80" width="3" height="7" rx="1" fill="#36416B"/>
+                <!-- Pinos esquerdos -->
+                <rect x="13" y="36" width="7" height="3" rx="1" fill="#36416B"/>
+                <rect x="13" y="42" width="7" height="3" rx="1" fill="#36416B"/>
+                <rect x="13" y="48" width="7" height="3" rx="1" fill="#36416B"/>
+                <rect x="13" y="54" width="7" height="3" rx="1" fill="#36416B"/>
+                <rect x="13" y="60" width="7" height="3" rx="1" fill="#36416B"/>
+                <!-- Corpo do Microchip -->
+                <rect x="20" y="20" width="54" height="60" rx="15" fill="#6282B8"/>
+                <!-- Anel interno branco e letra C em azul-marinho -->
+                <circle cx="47" cy="50" r="17" fill="#CCE2FF"/>
+                <path d="M58 40 A14 14 0 1 0 58 60" stroke="#36416B" stroke-width="5.5" stroke-linecap="round"/>
+                <!-- Recorte direito e trilhas de circuito -->
+                <rect x="54" y="41" width="24" height="18" fill="#CCE2FF"/>
+                <polyline points="55,44 73,44 78,38 86,38" stroke="#36416B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="87" cy="38" r="3.8" fill="#36416B"/>
+                <line x1="47" y1="50" x2="86" y2="50" stroke="#6282B8" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="47" cy="50" r="3.8" fill="#6282B8"/>
+                <circle cx="87" cy="50" r="3.8" fill="#6282B8"/>
+                <polyline points="55,56 73,56 78,62 86,62" stroke="#36416B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="87" cy="62" r="3.8" fill="#36416B"/>
+            </svg>
+
+            <div class="unifap-divider"></div>
+
+            <div class="unifap-dept">
+                <span>UNIFAP</span>
+                <span>CIÊNCIA DA</span>
+                <span>COMPUTAÇÃO</span>
+            </div>
+        </div>
+
+        <div class="footer-credits">
+            <p>UNIFAP • Curso de Ciência da Computação • Acadêmicos: Ema Miranda e José Olímpio</p>
+            <p>Portal institucional: <a href="http://www2.unifap.br/ccomputacao/" target="_blank" rel="noopener noreferrer">www2.unifap.br/ccomputacao/</a></p>
+            <p class="legal-note">QuimiTetris. Desenvolvido como ferramenta pedagógica, ainda em fase de teste. Proibido o uso comercial ou lucrativo sem autorização expressa. Protegido pelas Leis Brasileiras nº 9.609/98 e nº 9.610/98, Art. 184 do Código Penal e Tratados Internacionais (Convenção de Berna e TRIPS).</p>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * QUIMITETRIS — MOTOR DE JOGO (ESTILO DOMINÓ TRIGONOMÉTRICO / UNIFAP)
+         * ============================================================================
+         */
+
+        const COLS = 10;
+        const ROWS = 16;
+        const CELL_SIZE = 30; // Canvas 300 x 480
+
+        // Conjunto completo dos 11 Elementos Químicos com cores vibrantes e distintas
+        const ELEMENTS = {
+            H:  { symbol: 'H',  atomic: 1,  valence: '1e⁻', name: 'Hidrogênio', role: 'Não-metal (1 ligação)',     noble: false, color: '#38bdf8', weight: 24 },
+            O:  { symbol: 'O',  atomic: 8,  valence: '6e⁻', name: 'Oxigênio',   role: 'Não-metal (2 ligações)',    noble: false, color: '#f87171', weight: 19 },
+            C:  { symbol: 'C',  atomic: 6,  valence: '4e⁻', name: 'Carbono',    role: 'Tetravalente (4 ligações)', noble: false, color: '#94a3b8', weight: 11 },
+            N:  { symbol: 'N',  atomic: 7,  valence: '5e⁻', name: 'Nitrogênio', role: 'Trivalente (3 ligações)',   noble: false, color: '#818cf8', weight: 9  },
+            Na: { symbol: 'Na', atomic: 11, valence: '1e⁻', name: 'Sódio',      role: 'Metal Alcalino (+1)',       noble: false, color: '#c084fc', weight: 11 },
+            Cl: { symbol: 'Cl', atomic: 17, valence: '7e⁻', name: 'Cloro',      role: 'Halogênio (-1)',            noble: false, color: '#4ade80', weight: 15 },
+            K:  { symbol: 'K',  atomic: 19, valence: '1e⁻', name: 'Potássio',   role: 'Metal Alcalino (+1)',       noble: false, color: '#e879f9', weight: 8  },
+            Ca: { symbol: 'Ca', atomic: 20, valence: '2e⁻', name: 'Cálcio',     role: 'Alcalino-terroso (+2)',     noble: false, color: '#fb923c', weight: 8  },
+            Mg: { symbol: 'Mg', atomic: 12, valence: '2e⁻', name: 'Magnésio',   role: 'Alcalino-terroso (+2)',     noble: false, color: '#2dd4bf', weight: 8  },
+            He: { symbol: 'He', atomic: 2,  valence: '2e⁻', name: 'Hélio',      role: 'Gás Nobre (Inerte)',        noble: true,  color: '#facc15', weight: 4  },
+            Ne: { symbol: 'Ne', atomic: 10, valence: '8e⁻', name: 'Neônio',     role: 'Gás Nobre (Inerte)',        noble: true,  color: '#fde047', weight: 4  }
+        };
+
+        // Receituário completo de Moléculas (ordenadas das mais complexas para as mais simples)
+        const RECIPES = [
+            { id: 'CH4',  formula: 'CH₄',  name: 'Metano',             req: { C: 1, H: 4 },   points: 500, badgeColor: '#cbd5e1', desc: '1 Carbono + 4 Hidrogênios (Covalente)' },
+            { id: 'NH3',  formula: 'NH₃',  name: 'Amônia',             req: { N: 1, H: 3 },   points: 400, badgeColor: '#a5b4fc', desc: '1 Nitrogênio + 3 Hidrogênios (Covalente)' },
+            { id: 'H2O',  formula: 'H₂O',  name: 'Água',               req: { H: 2, O: 1 },   points: 300, badgeColor: '#7dd3fc', desc: '2 Hidrogênios + 1 Oxigênio (Covalente)' },
+            { id: 'CO2',  formula: 'CO₂',  name: 'Dióxido de Carbono', req: { C: 1, O: 2 },   points: 350, badgeColor: '#fca5a5', desc: '1 Carbono + 2 Oxigênios (Gás Carbônico)' },
+            { id: 'NaCl', formula: 'NaCl', name: 'Cloreto de Sódio',   req: { Na: 1, Cl: 1 }, points: 250, badgeColor: '#d8b4fe', desc: 'Sal de cozinha — Ligação Iônica (Na + Cl)' },
+            { id: 'KCl',  formula: 'KCl',  name: 'Cloreto de Potássio',req: { K: 1, Cl: 1 },  points: 250, badgeColor: '#f0abfc', desc: 'Sal mineral — Ligação Iônica (K + Cl)' },
+            { id: 'CaO',  formula: 'CaO',  name: 'Óxido de Cálcio',    req: { Ca: 1, O: 1 },  points: 260, badgeColor: '#fdba74', desc: 'Cal virgem — Ligação Iônica (Ca + O)' },
+            { id: 'MgO',  formula: 'MgO',  name: 'Óxido de Magnésio',  req: { Mg: 1, O: 1 },  points: 260, badgeColor: '#5eead4', desc: 'Antiácido — Ligação Iônica (Mg + O)' },
+            { id: 'HCl',  formula: 'HCl',  name: 'Ácido Clorídrico',   req: { H: 1, Cl: 1 },  points: 220, badgeColor: '#86efac', desc: '1 Hidrogênio + 1 Cloro (Ácido forte)' },
+            { id: 'O2',   formula: 'O₂',   name: 'Gás Oxigênio',       req: { O: 2 },         points: 150, badgeColor: '#fca5a5', desc: '2 Oxigênios adjacentes (Diatômica)' },
+            { id: 'H2',   formula: 'H₂',   name: 'Gás Hidrogênio',     req: { H: 2 },         points: 140, badgeColor: '#7dd3fc', desc: '2 Hidrogênios adjacentes (Diatômica)' },
+            { id: 'N2',   formula: 'N₂',   name: 'Gás Nitrogênio',     req: { N: 2 },         points: 160, badgeColor: '#a5b4fc', desc: '2 Nitrogênios adjacentes (Diatômica)' },
+            { id: 'Cl2',  formula: 'Cl₂',  name: 'Gás Cloro',          req: { Cl: 2 },        points: 160, badgeColor: '#86efac', desc: '2 Cloros adjacentes (Diatômica)' }
+        ];
+
+        // ============================================================================
+        // ÁUDIO SINTETIZADO (WEB AUDIO API)
+        // ============================================================================
+        class SoundManager {
+            constructor() {
+                this.enabled = true;
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            beep(freq, type, dur, vol = 0.1, delay = 0) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const t = this.ctx.currentTime + delay;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(vol, t);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(t);
+                osc.stop(t + dur);
+            }
+            move() { this.beep(320, 'sine', 0.04, 0.05); }
+            rotate() { this.beep(480, 'triangle', 0.07, 0.07); }
+            drop() { this.beep(180, 'sine', 0.1, 0.12); }
+            reaction(combo = 1) {
+                const f = 440 + (combo - 1) * 90;
+                this.beep(f, 'triangle', 0.16, 0.12, 0);
+                this.beep(f * 1.25, 'sine', 0.2, 0.12, 0.07);
+                this.beep(f * 1.5, 'triangle', 0.28, 0.14, 0.14);
+            }
+            lineClear() {
+                this.beep(392, 'sine', 0.14, 0.11, 0);
+                this.beep(523, 'sine', 0.14, 0.11, 0.08);
+                this.beep(659, 'sine', 0.28, 0.13, 0.16);
+            }
+            hurt() {
+                this.beep(220, 'sawtooth', 0.22, 0.12, 0);
+                this.beep(165, 'sawtooth', 0.3, 0.12, 0.14);
+            }
+        }
+
+        const sound = new SoundManager();
+
+        // ============================================================================
+        // VARIÁVEIS DE ESTADO DO JOGO
+        // ============================================================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const nextCanvas = document.getElementById('nextCanvas');
+        const nextCtx = nextCanvas.getContext('2d');
+
+        let board = [];
+        let activePiece = null;
+        let nextPiece = null;
+        let highlightedCells = new Set();
+        let floatingPopups = [];
+
+        let score = 0;
+        let level = 1;
+        let moleculesCount = 0;
+        let chances = 3;
+        let elapsedSeconds = 0;
+        let timerInterval = null;
+
+        let gameState = 'START'; // START | PLAYING | PAUSED | RESOLVING | GAMEOVER
+        let dropCounter = 0;
+        let dropInterval = 850;
+        let lastTime = 0;
+
+        // ============================================================================
+        // RENDERIZAÇÃO DOS COMPONENTES ESTÁTICOS (RECEITUÁRIO & PEÇAS DISPONÍVEIS)
+        // ============================================================================
+        function initUILists() {
+            // 1. Renderiza Receituário à direita com mini-blocos coloridos
+            const recipesContainer = document.getElementById('recipesList');
+            recipesContainer.innerHTML = RECIPES.map(r => `
+                <div class="recipe-row" id="recipe-${r.id}">
+                    <div class="recipe-tile-badge" style="background-color: ${r.badgeColor};">${r.formula}</div>
+                    <div class="recipe-details">
+                        <div class="recipe-details-title">
+                            <span>${r.name}</span>
+                            <span class="recipe-pts-tag">+${r.points} pts</span>
+                        </div>
+                        <div class="recipe-details-desc">${r.desc}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            // 2. Renderiza os 11 Elementos Químicos coloridos abaixo do cartão branco
+            const tilesRow = document.getElementById('availableTilesRow');
+            tilesRow.innerHTML = Object.values(ELEMENTS).map(el => `
+                <div class="domino-element-card" style="background-color: ${el.color};" title="${el.name} (${el.symbol}) — ${el.role}">
+                    <span class="el-num">${el.atomic}</span>
+                    ${el.noble ? '<span class="el-noble-star" title="Gás Nobre Inerte">★</span>' : ''}
+                    <span class="el-sym">${el.symbol}</span>
+                    <span class="el-val">${el.valence}</span>
+                </div>
+            `).join('');
+        }
+
+        function createEmptyBoard() {
+            return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        }
+
+        // ============================================================================
+        // GERAÇÃO DE PEÇAS QUÍMICAS (MONÔMEROS E DOMINÓS)
+        // ============================================================================
+        function pickRandomElement(excludeNoble = false) {
+            const keys = Object.keys(ELEMENTS).filter(k => !excludeNoble || !ELEMENTS[k].noble);
+            const total = keys.reduce((acc, k) => acc + ELEMENTS[k].weight, 0);
+            let r = Math.random() * total;
+            for (const k of keys) {
+                if (r < ELEMENTS[k].weight) return k;
+                r -= ELEMENTS[k].weight;
+            }
+            return 'H';
+        }
+
+        function createPiece() {
+            const isDomino = Math.random() < 0.75;
+            const el1 = pickRandomElement(false);
+
+            if (!isDomino) {
+                return {
+                    isDomino: false,
+                    blocks: [{ dx: 0, dy: 0, el: el1 }],
+                    x: Math.floor(COLS / 2),
+                    y: 0
+                };
+            }
+
+            let el2 = pickRandomElement(ELEMENTS[el1].noble);
+            if (el1 === el2 && Math.random() < 0.65) {
+                el2 = pickRandomElement(true);
+            }
+
+            return {
+                isDomino: true,
+                blocks: [
+                    { dx: 0, dy: 0, el: el1 },
+                    { dx: 1, dy: 0, el: el2 }
+                ],
+                x: Math.floor(COLS / 2) - 1,
+                y: 0
+            };
+        }
+
+        function renderNextPiecePreview() {
+            nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+            if (!nextPiece) return;
+
+            const label = document.getElementById('nextPieceLabel');
+            label.textContent = nextPiece.blocks.map(b => `${ELEMENTS[b.el].name} (${b.el})`).join(' + ');
+
+            const size = 32;
+            const totalW = nextPiece.isDomino ? size * 2 + 6 : size;
+            const startX = (nextCanvas.width - totalW) / 2;
+            const startY = (nextCanvas.height - size) / 2;
+
+            nextPiece.blocks.forEach((b, idx) => {
+                drawColoredAtomTile(nextCtx, startX + idx * (size + 6), startY, size, b.el, false, false);
+            });
+        }
+
+        // ============================================================================
+        // MOVIMENTAÇÃO, ROTAÇÃO E COLISÃO
+        // ============================================================================
+        function canPlace(piece, offX = 0, offY = 0, customBlocks = null) {
+            const blocks = customBlocks || piece.blocks;
+            for (const b of blocks) {
+                const nx = piece.x + b.dx + offX;
+                const ny = piece.y + b.dy + offY;
+                if (nx < 0 || nx >= COLS || ny >= ROWS) return false;
+                if (ny >= 0 && board[ny][nx] !== null) return false;
+            }
+            return true;
+        }
+
+        function movePiece(dx, dy) {
+            if (gameState !== 'PLAYING' || !activePiece) return false;
+            if (canPlace(activePiece, dx, dy)) {
+                activePiece.x += dx;
+                activePiece.y += dy;
+                if (dx !== 0) sound.move();
+                return true;
+            }
+            return false;
+        }
+
+        function rotatePiece() {
+            if (gameState !== 'PLAYING' || !activePiece || !activePiece.isDomino) return;
+            const rotated = activePiece.blocks.map(b => ({
+                dx: -b.dy,
+                dy: b.dx,
+                el: b.el
+            }));
+            for (const kick of [0, -1, 1]) {
+                if (canPlace(activePiece, kick, 0, rotated)) {
+                    activePiece.x += kick;
+                    activePiece.blocks = rotated;
+                    sound.rotate();
+                    return;
+                }
+            }
+        }
+
+        function hardDrop() {
+            if (gameState !== 'PLAYING' || !activePiece) return;
+            let steps = 0;
+            while (canPlace(activePiece, 0, 1)) {
+                activePiece.y++;
+                steps++;
+            }
+            if (steps > 0) score += steps;
+            sound.drop();
+            lockAndEvaluate();
+        }
+
+        function getGhostY() {
+            if (!activePiece) return 0;
+            let gy = activePiece.y;
+            while (canPlace(activePiece, 0, gy - activePiece.y + 1)) {
+                gy++;
+            }
+            return gy;
+        }
+
+        // ============================================================================
+        // DETECÇÃO DE LIGAÇÕES QUÍMICAS, CASCATA E LINHAS COMPLETAS
+        // ============================================================================
+        async function lockAndEvaluate() {
+            for (const b of activePiece.blocks) {
+                const bx = activePiece.x + b.dx;
+                const by = activePiece.y + b.dy;
+                if (by >= 0 && by < ROWS && bx >= 0 && bx < COLS) {
+                    board[by][bx] = b.el;
+                }
+            }
+            activePiece = null;
+            gameState = 'RESOLVING';
+
+            let combo = 0;
+            let foundAny = true;
+
+            while (foundAny) {
+                foundAny = false;
+
+                // 1. Verifica formação de moléculas adjacentes
+                const match = detectMoleculeCluster();
+                if (match) {
+                    combo++;
+                    foundAny = true;
+                    await resolveMoleculeMatch(match, combo);
+                    applyGravity();
+                    await sleep(160);
+                    continue;
+                }
+
+                // 2. Verifica linhas horizontais completas (necessário para limpar Gases Nobres He/Ne)
+                const fullRows = getFullRows();
+                if (fullRows.length > 0) {
+                    combo++;
+                    foundAny = true;
+                    await resolveFullRows(fullRows, combo);
+                    applyGravity();
+                    await sleep(160);
+                }
+            }
+
+            updateHUD();
+
+            activePiece = nextPiece || createPiece();
+            nextPiece = createPiece();
+            renderNextPiecePreview();
+
+            if (!canPlace(activePiece, 0, 0)) {
+                handleStackOverflow();
+            } else {
+                gameState = 'PLAYING';
+                dropCounter = 0;
+            }
+        }
+
+        function detectMoleculeCluster() {
+            const reactive = [];
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const el = board[r][c];
+                    if (el && !ELEMENTS[el].noble) {
+                        reactive.push({ r, c, el });
+                    }
+                }
+            }
+
+            for (const recipe of RECIPES) {
+                const totalAtoms = Object.values(recipe.req).reduce((a, b) => a + b, 0);
+                for (const startCell of reactive) {
+                    if (!recipe.req[startCell.el]) continue;
+                    const foundPath = searchSubgraph(startCell, recipe.req, totalAtoms);
+                    if (foundPath) {
+                        return { recipe, cells: foundPath };
+                    }
+                }
+            }
+            return null;
+        }
+
+        function searchSubgraph(startCell, reqCounts, targetSize) {
+            const initCounts = { [startCell.el]: 1 };
+            const visited = new Set([`${startCell.r},${startCell.c}`]);
+            const path = [startCell];
+
+            function dfs(currPath, counts) {
+                if (currPath.length === targetSize) return [...currPath];
+
+                const neighbors = [];
+                const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                for (const node of currPath) {
+                    for (const [dr, dc] of dirs) {
+                        const nr = node.r + dr;
+                        const nc = node.c + dc;
+                        const key = `${nr},${nc}`;
+                        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !visited.has(key)) {
+                            const el = board[nr][nc];
+                            if (el && reqCounts[el] && (counts[el] || 0) < reqCounts[el]) {
+                                neighbors.push({ r: nr, c: nc, el, key });
+                            }
+                        }
+                    }
+                }
+
+                for (const nb of neighbors) {
+                    visited.add(nb.key);
+                    counts[nb.el] = (counts[nb.el] || 0) + 1;
+                    currPath.push(nb);
+
+                    const res = dfs(currPath, counts);
+                    if (res) return res;
+
+                    currPath.pop();
+                    counts[nb.el]--;
+                    visited.delete(nb.key);
+                }
+                return null;
+            }
+
+            return dfs(path, initCounts);
+        }
+
+        async function resolveMoleculeMatch(match, combo) {
+            const { recipe, cells } = match;
+            highlightedCells = new Set(cells.map(c => `${c.r},${c.c}`));
+
+            const gained = recipe.points * combo;
+            score += gained;
+            moleculesCount++;
+            level = Math.floor(moleculesCount / 5) + 1;
+            dropInterval = Math.max(240, 850 - (level - 1) * 70);
+
+            sound.reaction(combo);
+            setStatusBanner(`${recipe.formula} (${recipe.name}) +${gained} pts!`, true);
+
+            const recipeCard = document.getElementById(`recipe-${recipe.id}`);
+            if (recipeCard) {
+                recipeCard.classList.remove('highlighted');
+                void recipeCard.offsetWidth;
+                recipeCard.classList.add('highlighted');
+            }
+
+            const avgC = cells.reduce((s, c) => s + c.c, 0) / cells.length;
+            const avgR = cells.reduce((s, c) => s + c.r, 0) / cells.length;
+            floatingPopups.push({
+                x: (avgC + 0.5) * CELL_SIZE,
+                y: avgR * CELL_SIZE,
+                text: `${recipe.formula} +${gained}`,
+                alpha: 1.0
+            });
+
+            await sleep(240);
+
+            for (const c of cells) {
+                board[c.r][c.c] = null;
+            }
+            highlightedCells.clear();
+        }
+
+        function getFullRows() {
+            const full = [];
+            for (let r = 0; r < ROWS; r++) {
+                if (board[r].every(cell => cell !== null)) {
+                    full.push(r);
+                }
+            }
+            return full;
+        }
+
+        async function resolveFullRows(rows, combo) {
+            for (const r of rows) {
+                for (let c = 0; c < COLS; c++) {
+                    highlightedCells.add(`${r},${c}`);
+                }
+            }
+
+            const gained = rows.length * 200 * combo;
+            score += gained;
+            sound.lineClear();
+            setStatusBanner(`Período Completo! +${gained} pts`, true);
+
+            floatingPopups.push({
+                x: (COLS / 2) * CELL_SIZE,
+                y: rows[0] * CELL_SIZE,
+                text: `LINHA +${gained}`,
+                alpha: 1.0
+            });
+
+            await sleep(240);
+
+            for (const r of rows) {
+                for (let c = 0; c < COLS; c++) {
+                    board[r][c] = null;
+                }
+            }
+            highlightedCells.clear();
+        }
+
+        function applyGravity() {
+            for (let c = 0; c < COLS; c++) {
+                let writeRow = ROWS - 1;
+                for (let r = ROWS - 1; r >= 0; r--) {
+                    if (board[r][c] !== null) {
+                        const val = board[r][c];
+                        board[r][c] = null;
+                        board[writeRow][c] = val;
+                        writeRow--;
+                    }
+                }
+            }
+        }
+
+        function handleStackOverflow() {
+            chances--;
+            sound.hurt();
+            updateHUD();
+
+            if (chances > 0) {
+                for (let r = 0; r < Math.floor(ROWS / 2); r++) {
+                    for (let c = 0; c < COLS; c++) {
+                        board[r][c] = null;
+                    }
+                }
+                applyGravity();
+                setStatusBanner(`Câmara cheia! Restam ${chances} chance(s)`, false);
+                gameState = 'PLAYING';
+            } else {
+                triggerGameOver();
+            }
+        }
+
+        // ============================================================================
+        // CONTROLE DE FLUXO (INICIAR, PAUSAR, REINICIAR, GAME OVER)
+        // ============================================================================
+        function startGame() {
+            sound.init();
+            board = createEmptyBoard();
+            score = 0;
+            level = 1;
+            moleculesCount = 0;
+            chances = 3;
+            elapsedSeconds = 0;
+            dropInterval = 850;
+            floatingPopups = [];
+            highlightedCells.clear();
+
+            activePiece = createPiece();
+            nextPiece = createPiece();
+            renderNextPiecePreview();
+            updateHUD();
+
+            document.getElementById('boardOverlay').classList.add('hidden');
+            setStatusBanner('Sintetizando Moléculas...', false);
+            gameState = 'PLAYING';
+            lastTime = performance.now();
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (gameState === 'PLAYING') {
+                    elapsedSeconds++;
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        function togglePause() {
+            if (gameState === 'PLAYING') {
+                gameState = 'PAUSED';
+                showOverlay('Pausado', 'Jogo Pausado', 'Clique abaixo para continuar sintetizando no QuimiTetris.', 'Continuar', false);
+            } else if (gameState === 'PAUSED') {
+                document.getElementById('boardOverlay').classList.add('hidden');
+                gameState = 'PLAYING';
+                lastTime = performance.now();
+            }
+        }
+
+        function triggerGameOver() {
+            gameState = 'GAMEOVER';
+            clearInterval(timerInterval);
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalMolecules').textContent = moleculesCount;
+            showOverlay(
+                'Fim de Experimento',
+                'Reator Saturado!',
+                'Suas chances acabaram. Analise seu desempenho e tente bater seu recorde!',
+                'Jogar Novamente',
+                true
+            );
+        }
+
+        function showOverlay(tag, title, desc, btnText, showStats) {
+            const ov = document.getElementById('boardOverlay');
+            document.getElementById('overlayTag').textContent = tag;
+            document.getElementById('overlayTitle').textContent = title;
+            document.getElementById('overlayDesc').textContent = desc;
+            document.getElementById('btnStartGame').textContent = btnText;
+            document.getElementById('overlaySummary').style.display = showStats ? 'grid' : 'none';
+            ov.classList.remove('hidden');
+        }
+
+        function updateHUD() {
+            document.getElementById('scoreVal').textContent = score;
+            document.getElementById('levelVal').textContent = level;
+            document.getElementById('moleculesVal').textContent = moleculesCount;
+            const hearts = '❤️'.repeat(Math.max(0, chances)) + '🤍'.repeat(Math.max(0, 3 - chances));
+            document.getElementById('chancesVal').textContent = hearts;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+            const secs = String(elapsedSeconds % 60).padStart(2, '0');
+            document.getElementById('timerVal').textContent = `${mins}:${secs}`;
+        }
+
+        let statusTimeout = null;
+        function setStatusBanner(msg, isReaction) {
+            const pill = document.getElementById('statusPill');
+            const text = document.getElementById('statusText');
+            text.textContent = msg;
+            if (isReaction) {
+                pill.classList.add('reaction-active');
+                clearTimeout(statusTimeout);
+                statusTimeout = setTimeout(() => {
+                    pill.classList.remove('reaction-active');
+                    if (gameState === 'PLAYING') text.textContent = 'Sintetizando Moléculas...';
+                }, 2200);
+            } else {
+                pill.classList.remove('reaction-active');
+            }
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // ============================================================================
+        // DESENHO DO TABULEIRO E DOS BLOCOS COLORIDOS NO CANVAS
+        // ============================================================================
+        function drawColoredAtomTile(context, px, py, size, elKey, isGhost = false, isHighlighted = false) {
+            const info = ELEMENTS[elKey];
+            const pad = 1.5;
+            const x = px + pad;
+            const y = py + pad;
+            const w = size - pad * 2;
+            const h = size - pad * 2;
+            const radius = 7;
+
+            context.save();
+            if (isGhost) context.globalAlpha = 0.28;
+
+            // Sombra sutil sob o bloco
+            if (!isGhost) {
+                context.fillStyle = 'rgba(30, 36, 51, 0.14)';
+                roundRect(context, x, y + 1.5, w, h, radius);
+                context.fill();
+            }
+
+            // Preenchimento colorido vibrante de acordo com o elemento químico
+            context.fillStyle = isHighlighted ? '#fef08a' : info.color;
+            roundRect(context, x, y, w, h, radius);
+            context.fill();
+
+            // Brilho superior interno para aspecto lúdico e tátil
+            if (!isGhost) {
+                context.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                roundRect(context, x + 2, y + 1.5, w - 4, h * 0.28, 4);
+                context.fill();
+            }
+
+            // Borda escura nítida (#1e2433) de 2px
+            context.lineWidth = isHighlighted ? 2.5 : 2;
+            context.strokeStyle = isHighlighted ? '#16a34a' : '#1e2433';
+            roundRect(context, x, y, w, h, radius);
+            context.stroke();
+
+            // Número atômico no canto superior esquerdo
+            if (!isGhost && size >= 28) {
+                context.fillStyle = 'rgba(17, 24, 39, 0.78)';
+                context.font = '800 8px "Nunito", sans-serif';
+                context.textAlign = 'left';
+                context.textBaseline = 'top';
+                context.fillText(info.atomic, x + 4, y + 2.5);
+
+                // Estrela indicadora nos Gases Nobres (He e Ne)
+                if (info.noble) {
+                    context.fillStyle = '#78350f';
+                    context.textAlign = 'right';
+                    context.fillText('★', x + w - 3.5, y + 2.5);
+                }
+            }
+
+            // Símbolo Químico centralizado em destaque
+            context.fillStyle = '#111827';
+            context.font = `700 ${Math.floor(size * 0.46)}px "Quicksand", "Nunito", sans-serif`;
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            context.fillText(elKey, x + w / 2, y + h / 2 + (size >= 28 ? 2.5 : 0.5));
+
+            context.restore();
+        }
+
+        function roundRect(context, x, y, width, height, radius) {
+            context.beginPath();
+            context.moveTo(x + radius, y);
+            context.lineTo(x + width - radius, y);
+            context.quadraticCurveTo(x + width, y, x + width, y + radius);
+            context.lineTo(x + width, y + height - radius);
+            context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            context.lineTo(x + radius, y + height);
+            context.quadraticCurveTo(x, y + height, x, y + height - radius);
+            context.lineTo(x, y + radius);
+            context.quadraticCurveTo(x, y, x + radius, y);
+            context.closePath();
+        }
+
+        function drawBoard() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Grade limpa e suave ao fundo
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let c = 1; c < COLS; c++) {
+                ctx.beginPath();
+                ctx.moveTo(c * CELL_SIZE, 0);
+                ctx.lineTo(c * CELL_SIZE, canvas.height);
+                ctx.stroke();
+            }
+            for (let r = 1; r < ROWS; r++) {
+                ctx.beginPath();
+                ctx.moveTo(0, r * CELL_SIZE);
+                ctx.lineTo(canvas.width, r * CELL_SIZE);
+                ctx.stroke();
+            }
+
+            // Linha limite superior (zona de perigo)
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.28)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(0, CELL_SIZE * 2);
+            ctx.lineTo(canvas.width, CELL_SIZE * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Blocos já fixados no tabuleiro
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const el = board[r][c];
+                    if (el) {
+                        const isHi = highlightedCells.has(`${r},${c}`);
+                        drawColoredAtomTile(ctx, c * CELL_SIZE, r * CELL_SIZE, CELL_SIZE, el, false, isHi);
+                    }
+                }
+            }
+
+            // Peça Fantasma (guia de queda) + Peça Ativa
+            if (activePiece && (gameState === 'PLAYING' || gameState === 'PAUSED')) {
+                const ghostY = getGhostY();
+                for (const b of activePiece.blocks) {
+                    const gx = activePiece.x + b.dx;
+                    const gy = ghostY + b.dy;
+                    if (gy >= 0) {
+                        drawColoredAtomTile(ctx, gx * CELL_SIZE, gy * CELL_SIZE, CELL_SIZE, b.el, true, false);
+                    }
+                }
+                for (const b of activePiece.blocks) {
+                    const px = activePiece.x + b.dx;
+                    const py = activePiece.y + b.dy;
+                    if (py >= 0) {
+                        drawColoredAtomTile(ctx, px * CELL_SIZE, py * CELL_SIZE, CELL_SIZE, b.el, false, false);
+                    }
+                }
+            }
+
+            // Popups flutuantes de reação química
+            for (let i = floatingPopups.length - 1; i >= 0; i--) {
+                const p = floatingPopups[i];
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.font = '900 13px "Nunito", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#15803d';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.strokeText(p.text, p.x, p.y);
+                ctx.fillText(p.text, p.x, p.y);
+                ctx.restore();
+
+                p.y -= 0.7;
+                p.alpha -= 0.016;
+                if (p.alpha <= 0) floatingPopups.splice(i, 1);
+            }
+        }
+
+        function gameLoop(timestamp) {
+            const deltaTime = timestamp - lastTime;
+            lastTime = timestamp;
+
+            if (gameState === 'PLAYING' && activePiece) {
+                dropCounter += deltaTime;
+                if (dropCounter >= dropInterval) {
+                    if (!movePiece(0, 1)) {
+                        lockAndEvaluate();
+                    }
+                    dropCounter = 0;
+                }
+            }
+
+            drawBoard();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ============================================================================
+        // EVENTOS DE TECLADO, BOTÕES DA INTERFACE E GESTOS DE TOQUE
+        // ============================================================================
+        document.addEventListener('keydown', e => {
+            if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) {
+                e.preventDefault();
+            }
+            if (e.code === 'KeyP') {
+                togglePause();
+                return;
+            }
+            if (gameState !== 'PLAYING') return;
+
+            switch (e.code) {
+                case 'ArrowLeft':
+                case 'KeyA':
+                    movePiece(-1, 0);
+                    break;
+                case 'ArrowRight':
+                case 'KeyD':
+                    movePiece(1, 0);
+                    break;
+                case 'ArrowDown':
+                case 'KeyS':
+                    if (movePiece(0, 1)) score += 1;
+                    dropCounter = 0;
+                    updateHUD();
+                    break;
+                case 'ArrowUp':
+                case 'KeyW':
+                    rotatePiece();
+                    break;
+                case 'Space':
+                    hardDrop();
+                    break;
+            }
+        });
+
+        document.getElementById('btnStartGame').addEventListener('click', () => {
+            if (gameState === 'PAUSED') togglePause();
+            else startGame();
+        });
+        document.getElementById('btnLeft').addEventListener('click', () => movePiece(-1, 0));
+        document.getElementById('btnRight').addEventListener('click', () => movePiece(1, 0));
+        document.getElementById('btnRotate').addEventListener('click', () => rotatePiece());
+        document.getElementById('btnDown').addEventListener('click', () => {
+            if (movePiece(0, 1)) {
+                score += 1;
+                updateHUD();
+            }
+        });
+        document.getElementById('btnDrop').addEventListener('click', () => hardDrop());
+        document.getElementById('btnPause').addEventListener('click', () => togglePause());
+        document.getElementById('btnRestart').addEventListener('click', () => startGame());
+
+        document.getElementById('btnSound').addEventListener('click', () => {
+            sound.enabled = !sound.enabled;
+            document.getElementById('soundIcon').textContent = sound.enabled ? '🔊' : '🔇';
+        });
+
+        // Gestos de deslize (swipe) e toque direto no canvas para mobile
+        let touchStartX = 0;
+        let touchStartY = 0;
+        canvas.addEventListener('touchstart', e => {
+            if (gameState !== 'PLAYING') return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', e => {
+            if (gameState !== 'PLAYING') return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+
+            if (Math.abs(dx) < 14 && Math.abs(dy) < 14) {
+                rotatePiece();
+            } else if (Math.abs(dx) > Math.abs(dy)) {
+                movePiece(dx > 0 ? 1 : -1, 0);
+            } else if (dy > 28) {
+                hardDrop();
+            }
+        }, { passive: true });
+
+        // Inicialização ao carregar a página
+        window.onload = function () {
+            initUILists();
+            board = createEmptyBoard();
+            nextPiece = createPiece();
+            renderNextPiecePreview();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
