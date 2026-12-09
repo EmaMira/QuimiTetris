@@ -43,12 +43,27 @@ Baixe o projeto e abra o arquivo `index.html` no navegador. Não é preciso inst
 | 8 | | Formar 4 moléculas com 3 ou mais átomos |
 | 9 em diante | | Missões sorteadas |
 
+### Receita secreta
+
+Existe uma substância que não aparece no receituário até ser descoberta.
+
+<details>
+<summary>Ver a resposta (contém spoiler)</summary>
+
+É o **sulfeto de hidrogênio (H₂S)**, gás com cheiro de ovo podre e um dos responsáveis pelo mau cheiro do pum.
+
+- **Como formar:** a partir do nível 2, o enxofre (S) começa a cair sem aviso. Junte H–S–H, com o enxofre no centro.
+- **O que acontece:** um cientista surge no canto da tela, solta um pum e sai voando. A receita vale 300 pontos e entra no receituário.
+- **Depois disso:** a descoberta fica salva no navegador, e a cena se repete sempre que o H₂S é formado.
+
+</details>
+
 ## O que mudou desde a primeira versão
 
 ### Química
 
 - **Geometria:** o átomo central precisa tocar todos os outros.
-- **Receitas novas:** CaCl₂, MgCl₂, Na₂O e K₂O, somando 17.
+- **Receitas novas:** CaCl₂, MgCl₂, Na₂O e K₂O, somando 17, mais uma secreta.
 - **Termos corrigidos:** "Substâncias" no placar em vez de "Moléculas", e HCl como "Cloreto de Hidrogênio".
 - **Receitas mais claras:** cada uma mostra a posição dos átomos e o tipo de ligação.
 - **Ligações visíveis:** traços simples, duplos ou triplos nas covalentes; elétrons transferidos e cargas dos íons nas iônicas.
@@ -57,6 +72,7 @@ Baixe o projeto e abra o arquivo `index.html` no navegador. Não é preciso inst
 
 - **Missões:** 8 níveis com objetivos próprios e, depois, missões sorteadas sem fim.
 - **Progressão:** os elementos são liberados aos poucos, com uma explicação curta a cada novidade.
+- **Receita secreta:** uma substância escondida, com uma surpresa para quem a descobrir.
 - **Quiz da última chance:** 3 perguntas; com 2 acertos, o jogador volta com 1 chance, uma vez por partida.
 - **Relatório final:** pontos, nível, tempo, substâncias formadas e uma curiosidade.
 - **Gravidade:** os átomos caem assim que a peça encaixa.
@@ -90,7 +106,7 @@ Baixe o projeto e abra o arquivo `index.html` no navegador. Não é preciso inst
 
 ### Código
 
-- O arquivo único de 1.721 linhas foi dividido em 13 arquivos JavaScript e 3 de CSS.
+- O arquivo único de 1.721 linhas foi dividido em 14 arquivos JavaScript e 3 de CSS.
 
 ## Organização do código
 
@@ -105,6 +121,7 @@ O jogo usa HTML, CSS e JavaScript puros.
 | `js/state.js` | Configurações (velocidade, chances, pontos) e estado da partida |
 | `js/board.js` | Colisão, gravidade e linhas |
 | `js/chemistry.js` | Detecção das substâncias formadas |
+| `js/secret.js` | Receita secreta |
 | `js/pieces.js` | Sorteio e movimento das peças |
 | `js/game.js` | Fluxo da partida e pontuação |
 | `js/render.js` | Desenho do tabuleiro e animações |
