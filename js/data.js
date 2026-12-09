@@ -5,7 +5,7 @@ const ELEMENTS = {
     O:  { symbol: 'O',  atomic: 8,  valence: '6e⁻', name: 'Oxigênio',   role: 'Não-metal (2 ligações)',    noble: false, color: '#f87171', weight: 19 },
     C:  { symbol: 'C',  atomic: 6,  valence: '4e⁻', name: 'Carbono',    role: 'Tetravalente (4 ligações)', noble: false, color: '#9aa5bd', weight: 11 },
     N:  { symbol: 'N',  atomic: 7,  valence: '5e⁻', name: 'Nitrogênio', role: 'Trivalente (3 ligações)',   noble: false, color: '#6ea0ff', weight: 9 },
-    S:  { symbol: 'S',  atomic: 16, valence: '6e⁻', name: 'Enxofre',    role: 'Não-metal (2 ligações)',    noble: false, color: '#d3b54a', weight: 5 },
+    S:  { symbol: 'S',  atomic: 16, valence: '6e⁻', name: 'Enxofre',    role: 'Não-metal (2 ou mais ligações)', noble: false, color: '#d3b54a', weight: 5 },
     Na: { symbol: 'Na', atomic: 11, valence: '1e⁻', name: 'Sódio',      role: 'Metal Alcalino (+1)',       noble: false, metal: true, color: '#b794f6', weight: 11 },
     Cl: { symbol: 'Cl', atomic: 17, valence: '7e⁻', name: 'Cloro',      role: 'Halogênio (-1)',            noble: false, color: '#5fd38a', weight: 15 },
     K:  { symbol: 'K',  atomic: 19, valence: '1e⁻', name: 'Potássio',   role: 'Metal Alcalino (+1)',       noble: false, metal: true, color: '#f28ac8', weight: 8 },
@@ -16,7 +16,7 @@ const ELEMENTS = {
 };
 
 // Carga do íon que cada elemento forma nos compostos iônicos
-const ION_CHARGES = { Na: 1, K: 1, Ca: 2, Mg: 2, Cl: -1, O: -2 };
+const ION_CHARGES = { Na: 1, K: 1, Ca: 2, Mg: 2, Cl: -1, O: -2, S: -2 };
 
 // Receituário. "center" é o átomo que precisa tocar todos os outros (nos pares, qualquer um dos dois).
 // A ordem define a prioridade: substâncias maiores primeiro.
@@ -29,6 +29,8 @@ const RECIPES = [
       state: 'gas', bond: 1, fact: 'A amônia é usada na fabricação de fertilizantes.' },
     { id: 'CO2', formula: 'CO₂', name: 'Dióxido de Carbono', center: 'C', req: { C: 1, O: 2 }, points: 350, desc: 'C entre 2 O: O=C=O (covalente)',
       state: 'gas', bond: 2, fact: 'As plantas usam o gás carbônico na fotossíntese.' },
+    { id: 'SO2', formula: 'SO₂', name: 'Dióxido de Enxofre', center: 'S', req: { S: 1, O: 2 }, points: 350, desc: 'S no centro, ligado a 2 O (covalente)',
+      state: 'gas', bond: 2, fact: 'Sai dos vulcões e da queima de combustíveis, e contribui para a chuva ácida.' },
     { id: 'CaCl2', formula: 'CaCl₂', name: 'Cloreto de Cálcio', center: 'Ca', req: { Ca: 1, Cl: 2 }, points: 350, desc: 'Ca²⁺ entre 2 Cl⁻ (iônica)',
       state: 'solid', fact: 'Absorve a umidade do ar e por isso é usado como secante.' },
     { id: 'MgCl2', formula: 'MgCl₂', name: 'Cloreto de Magnésio', center: 'Mg', req: { Mg: 1, Cl: 2 }, points: 350, desc: 'Mg²⁺ entre 2 Cl⁻ (iônica)',
@@ -37,6 +39,8 @@ const RECIPES = [
       state: 'solid', fact: 'Reage com a água e forma soda cáustica (NaOH).' },
     { id: 'K2O', formula: 'K₂O', name: 'Óxido de Potássio', center: 'O', req: { K: 2, O: 1 }, points: 340, desc: 'O²⁻ entre 2 K⁺ (iônica)',
       state: 'solid', fact: 'Os rótulos de adubo indicam o teor de potássio como K₂O.' },
+    { id: 'Na2S', formula: 'Na₂S', name: 'Sulfeto de Sódio', center: 'S', req: { Na: 2, S: 1 }, points: 340, desc: 'S²⁻ entre 2 Na⁺ (iônica)',
+      state: 'solid', fact: 'É usado nos curtumes para tirar os pelos do couro.' },
     { id: 'H2O', formula: 'H₂O', name: 'Água', center: 'O', req: { H: 2, O: 1 }, points: 300, desc: 'O no centro, ligado a 2 H (covalente)',
       state: 'liquid', bond: 1, fact: 'A água é polar e por isso dissolve muitas substâncias.' },
     { id: 'H2S', formula: 'H₂S', name: 'Sulfeto de Hidrogênio', center: 'S', req: { H: 2, S: 1 }, points: 300, secret: true, desc: 'S no centro, ligado a 2 H (covalente)',

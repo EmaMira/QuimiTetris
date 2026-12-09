@@ -5,7 +5,7 @@ const isIonic = hasMetal; // neste receituário, todo composto com metal é iôn
 const isCovalent = recipe => !isIonic(recipe);
 const isOxide = recipe => hasMetal(recipe) && Boolean(recipe.req.O);
 const isOneOf = (...ids) => ({ id }) => ids.includes(id);
-const isLargeMolecule = isOneOf('H2O', 'CO2', 'NH3', 'CH4', 'H2S');
+const isLargeMolecule = isOneOf('H2O', 'CO2', 'SO2', 'NH3', 'CH4', 'H2S');
 
 // Uma missão conta substâncias ("counts") ou gases nobres liberados ("nobles").
 const LEVELS = [
