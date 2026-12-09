@@ -1,0 +1,119 @@
+# QuimiTetris
+
+Jogo educativo de química inspirado em Tetris. Encaixe os átomos que caem, forme substâncias e cumpra missões para liberar novos elementos.
+
+Projeto do curso de Ciência da Computação da UNIFAP, desenvolvido por Ema Miranda e José Olímpio. Ainda em fase de teste.
+
+## Como abrir
+
+Baixe o projeto e abra o arquivo `index.html` no navegador. Não é preciso instalar nada.
+
+## Como jogar
+
+- Junte átomos vizinhos para formar as substâncias do receituário. O **átomo central precisa tocar todos os outros**: H–O–H forma água, mas O–H–H não.
+- As reações são automáticas, e reações em cadeia multiplicam os pontos.
+- Gases nobres (He e Ne) não reagem: só saem quando a linha fica completa.
+- Cumpra a missão de cada nível para avançar.
+- Você tem 3 chances. Ao perder a última, pode ganhar mais uma no quiz.
+
+### Controles
+
+| Ação | Teclado | Celular |
+|---|---|---|
+| Mover | ← → ou A D | Botões ou arrastar para os lados |
+| Girar | ↑, W ou X | Botão ou tocar no tabuleiro |
+| Girar ao contrário | Z | |
+| Descer | ↓ ou S | Botão ou arrastar para baixo |
+| Encaixar | Espaço | Botão ou deslizar rápido para baixo |
+| Pausar | P ou Esc | Botão |
+| Ligar ou desligar o som | M | Botão |
+| Começar ou continuar | Enter | Botão |
+
+### Níveis
+
+| Nível | Elementos novos | Missão |
+|---|---|---|
+| 1 | H, O | Formar 3 águas |
+| 2 | C | Formar 2 gases carbônicos |
+| 3 | Na, Cl | Formar 3 sais de cozinha |
+| 4 | N | Formar 2 substâncias com nitrogênio (N₂ ou NH₃) |
+| 5 | K, Ca | Formar 4 compostos iônicos |
+| 6 | Mg | Formar 3 óxidos de metais |
+| 7 | He, Ne | Liberar 2 gases nobres |
+| 8 | | Formar 4 moléculas com 3 ou mais átomos |
+| 9 em diante | | Missões sorteadas |
+
+## O que mudou desde a primeira versão
+
+### Química
+
+- **Geometria:** o átomo central precisa tocar todos os outros.
+- **Receitas novas:** CaCl₂, MgCl₂, Na₂O e K₂O, somando 17.
+- **Termos corrigidos:** "Substâncias" no placar em vez de "Moléculas", e HCl como "Cloreto de Hidrogênio".
+- **Receitas mais claras:** cada uma mostra a posição dos átomos e o tipo de ligação.
+- **Ligações visíveis:** traços simples, duplos ou triplos nas covalentes; elétrons transferidos e cargas dos íons nas iônicas.
+
+### Mecânica
+
+- **Missões:** 8 níveis com objetivos próprios e, depois, missões sorteadas sem fim.
+- **Progressão:** os elementos são liberados aos poucos, com uma explicação curta a cada novidade.
+- **Quiz da última chance:** 3 perguntas; com 2 acertos, o jogador volta com 1 chance, uma vez por partida.
+- **Relatório final:** pontos, nível, tempo, substâncias formadas e uma curiosidade.
+- **Gravidade:** os átomos caem assim que a peça encaixa.
+- **Linha completa:** remove só os gases nobres.
+
+### Controles
+
+- Segurar para mover ou descer continuamente.
+- Giro nos dois sentidos e tempo para ajustar a peça antes de encaixar.
+- Teclas novas: Enter, Esc, Z, X e M.
+- No celular, cinco botões grandes e gestos no tabuleiro.
+- Pausa automática ao trocar de aba.
+- Botão de reiniciar na tela de pausa, para evitar toques acidentais.
+
+### Visual
+
+- Tabuleiro escuro e mais nítido, com telas reorganizadas.
+- Formas por família: não-metais quadrados, metais octogonais e gases nobres redondos.
+- Animações de queda e de reação: bolhas para gases, gotas para a água e cristais para sais.
+- Ícones desenhados no lugar dos emojis.
+- Layout próprio para celular, com as receitas em uma gaveta.
+
+### Bugs corrigidos
+
+- Reiniciar durante uma reação afetava a partida nova.
+- Girar a peça no topo apagava átomos.
+- As receitas ficavam destacadas em verde para sempre.
+- O cronômetro seguia contando em segundo plano.
+- Enter podia reiniciar a partida sem querer.
+- O tabuleiro vazava da tela no celular.
+
+### Código
+
+- O arquivo único de 1.721 linhas foi dividido em 13 arquivos JavaScript e 3 de CSS.
+
+## Organização do código
+
+O jogo usa HTML, CSS e JavaScript puros.
+
+| Arquivo | O que contém |
+|---|---|
+| `index.html` | Estrutura da página |
+| `js/data.js` | Elementos, receitas e curiosidades |
+| `js/missions.js` | Níveis e missões |
+| `js/quiz.js` | Perguntas, quiz e relatório final |
+| `js/state.js` | Configurações (velocidade, chances, pontos) e estado da partida |
+| `js/board.js` | Colisão, gravidade e linhas |
+| `js/chemistry.js` | Detecção das substâncias formadas |
+| `js/pieces.js` | Sorteio e movimento das peças |
+| `js/game.js` | Fluxo da partida e pontuação |
+| `js/render.js` | Desenho do tabuleiro e animações |
+| `js/ui.js` | Placar, avisos e receituário |
+| `js/input.js` | Teclado, botões e toque |
+| `js/audio.js` | Sons |
+| `js/main.js` | Inicialização |
+| `css/` | Estilos: página, jogo e telas pequenas |
+
+## Uso
+
+Ferramenta pedagógica. É proibido o uso comercial ou lucrativo sem autorização expressa. Protegido pelas Leis nº 9.609/98 e nº 9.610/98.
