@@ -125,6 +125,35 @@
         <section class="elements-legend" id="elementsLegend" aria-label="Elementos químicos"><!-- Preenchido via JS --></section>
     </div>
 
+    <!-- QUIZ DA ÚLTIMA CHANCE -->
+    <dialog class="dialog" id="quizDialog" aria-labelledby="quizQuestion">
+        <p class="dialog-tag" id="quizStep"></p>
+        <p id="quizIntro">Acabaram as chances, mas a química pode salvar você: acerte 2 de 3 e continue jogando.</p>
+        <h2 id="quizQuestion"></h2>
+        <div class="quiz-options" id="quizOptions"></div>
+        <p class="quiz-feedback" id="quizFeedback" role="status"></p>
+        <button type="button" class="btn-dialog" id="btnQuizNext" hidden></button>
+        <button type="button" class="btn-dialog-link" id="btnQuizSkip">Pular o quiz</button>
+    </dialog>
+
+    <!-- RELATÓRIO FINAL -->
+    <dialog class="dialog" id="reportDialog" aria-labelledby="reportTitle">
+        <h2 id="reportTitle">Resultado do experimento</h2>
+        <div class="report-stats">
+            <div class="stat"><span>Pontos</span><strong id="reportScore"></strong></div>
+            <div class="stat"><span>Nível</span><strong id="reportLevel"></strong></div>
+            <div class="stat"><span>Tempo</span><strong id="reportTime"></strong></div>
+        </div>
+        <h3>Substâncias formadas</h3>
+        <ul class="report-formed" id="reportFormed"></ul>
+        <div class="report-fact">
+            <h3 id="reportFactTitle"></h3>
+            <p id="reportFact"></p>
+        </div>
+        <button type="button" class="btn-dialog" id="btnReportRestart">Jogar novamente</button>
+        <button type="button" class="btn-dialog-link" id="btnReportClose">Fechar</button>
+    </dialog>
+
     <!-- RODAPÉ INSTITUCIONAL UNIFAP -->
     <footer class="unifap-footer">
         <div class="unifap-brand">
@@ -191,6 +220,7 @@
     <script src="js/pieces.js"></script>
     <script src="js/render.js"></script>
     <script src="js/ui.js"></script>
+    <script src="js/quiz.js"></script>
     <script src="js/game.js"></script>
     <script src="js/input.js"></script>
     <script src="js/main.js"></script>

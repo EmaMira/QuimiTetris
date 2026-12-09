@@ -44,11 +44,15 @@ function updateHUD() {
     updateTimerDisplay();
 }
 
-function updateTimerDisplay() {
+function formatTime() {
     const total = Math.floor(game.elapsedMs / 1000);
     const mins = String(Math.floor(total / 60)).padStart(2, '0');
     const secs = String(total % 60).padStart(2, '0');
-    const text = `${mins}:${secs}`;
+    return `${mins}:${secs}`;
+}
+
+function updateTimerDisplay() {
+    const text = formatTime();
     const el = document.getElementById('timerVal');
     if (el.textContent !== text) el.textContent = text;
 }

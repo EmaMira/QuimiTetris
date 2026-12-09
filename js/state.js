@@ -16,7 +16,7 @@ const DROP_INTERVAL_MIN = 240;
 const DROP_INTERVAL_STEP = 70;
 
 // Duração (ms) do destaque das reações e da pausa após a gravidade
-const HIGHLIGHT_MS = 320;
+const HIGHLIGHT_MS = 550;
 const SETTLE_MS = 180;
 
 // Controles (ms): espera e ritmo ao segurar uma direção, descida rápida,
@@ -52,6 +52,9 @@ const game = {
     mission: null,
     missionProgress: 0,
     substances: 0,
+    formed: {}, // quantas vezes cada receita foi formada, por id
+    quizUsed: false, // a chance extra do quiz só vale uma vez por partida
+    reactionStart: 0,
     chances: MAX_CHANCES,
     elapsedMs: 0,
     dropCounter: 0,
@@ -73,6 +76,8 @@ function resetGameState() {
     game.falls.clear();
     game.score = 0;
     game.substances = 0;
+    game.formed = {};
+    game.quizUsed = false;
     game.chances = MAX_CHANCES;
     game.elapsedMs = 0;
     resetLock();

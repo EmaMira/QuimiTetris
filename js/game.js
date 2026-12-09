@@ -1,6 +1,7 @@
 /* Fluxo da partida: início, pausa, encaixe, reações em cadeia e fim de jogo. */
 
 function startGame() {
+    closeDialogs();
     sound.init();
     resetGameState();
     releaseAllInputs();
@@ -34,6 +35,17 @@ function triggerGameOver() {
         'Jogar novamente',
         { summary: true }
     );
+    if (game.quizUsed) openReport();
+    else openQuiz();
+}
+
+// Chance extra ganha no quiz
+function reviveGame() {
+    game.chances = 1;
+    clearTopHalf();
+    updateHUD();
+    hideOverlay();
+    spawnNextPiece();
 }
 
 // Fixa a peça, resolve as reações em cadeia e chama a próxima peça
@@ -75,12 +87,13 @@ async function resolveReactions(runId) {
 
 // Destaca e remove os átomos, depois aplica a gravidade
 async function removeCells(cells, runId) {
+    game.reactionStart = performance.now();
     game.highlightedCells = new Set(cells.map(({ r, c }) => `${r},${c}`));
     updateHUD();
     await sleep(HIGHLIGHT_MS);
     if (runId !== game.runId) return;
 
-    addParticles(cells);
+    addReactionEffects(cells);
     clearCells(game.board, cells);
     game.reactions = [];
     game.highlightedCells.clear();
@@ -101,6 +114,7 @@ function scoreReactions(reactions, combo) {
     for (const { recipe, cells } of reactions) {
         const gained = recipe.points * combo;
         total += gained;
+        game.formed[recipe.id] = (game.formed[recipe.id] || 0) + 1;
         addPopup(cells, `${recipe.formula} +${gained}`);
     }
     game.score += total;
@@ -153,9 +167,13 @@ function loseChance() {
         triggerGameOver();
         return;
     }
+    clearTopHalf();
+    setStatusBanner(`Câmara cheia! Restam ${game.chances} chance(s)`);
+}
+
+function clearTopHalf() {
     const topRows = Array.from({ length: Math.floor(ROWS / 2) }, (_, r) => r);
     clearCells(game.board, cellsOfRows(topRows));
-    setStatusBanner(`Câmara cheia! Restam ${game.chances} chance(s)`);
 }
 
 function sleep(ms) {
