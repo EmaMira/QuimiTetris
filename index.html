@@ -21,6 +21,7 @@
             <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5M5 20h14"/></symbol>
             <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></symbol>
             <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+            <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
             <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
             <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
             <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
@@ -44,7 +45,7 @@
                 </section>
 
                 <div class="tools">
-                    <button type="button" class="btn-tool" id="btnPause" aria-label="Pausar"><svg class="icon"><use href="#i-pause"/></svg></button>
+                    <button type="button" class="btn-tool" id="btnPause" aria-label="Pausar"><svg class="icon"><use href="#i-pause" id="pauseIcon"/></svg></button>
                     <button type="button" class="btn-tool" id="btnSound" aria-label="Alternar som"><svg class="icon"><use href="#i-sound" id="soundIcon"/></svg></button>
                     <button type="button" class="btn-tool btn-recipes" id="btnRecipes"><svg class="icon"><use href="#i-list"/></svg>Receitas</button>
                 </div>
@@ -81,25 +82,22 @@
                         <button type="button" id="btnSkipTutorial">Pular tutorial</button>
                     </div>
 
-                    <!-- Início / pausa / fim de jogo -->
+                    <!-- Menu inicial / pausa / novo nível -->
                     <div id="boardOverlay" class="board-overlay">
-                        <span class="overlay-tag" id="overlayTag">Laboratório Interativo</span>
-                        <h2 id="overlayTitle">Vamos sintetizar?</h2>
+                        <span class="overlay-tag" id="overlayTag"></span>
+                        <h2 id="overlayTitle"></h2>
                         <div id="overlayElements" class="overlay-elements" hidden></div>
-                        <p id="overlayDesc">
-                            Junte átomos para formar as substâncias do receituário. O átomo central precisa tocar todos os outros. Cumpra a missão de cada nível para liberar novos elementos.
-                        </p>
+                        <p id="overlayDesc"></p>
                         <p id="overlayMission" class="overlay-mission" hidden></p>
-                        <div id="overlaySummary" class="overlay-summary" hidden>
-                            <div><span>Pontuação</span><strong id="finalScore">0</strong></div>
-                            <div><span>Substâncias</span><strong id="finalSubstances">0</strong></div>
-                            <div><span>Nível</span><strong id="finalLevel">1</strong></div>
-                        </div>
-                        <label class="mode-field" id="modeField">Assunto <select id="modeSelect"></select></label>
+                        <fieldset class="mode-field" id="modeField">
+                            <legend>Escolha o assunto</legend>
+                            <div class="mode-options" id="modeOptions"><!-- Preenchido via JS --></div>
+                        </fieldset>
                         <p id="overlayRecord" hidden></p>
-                        <button type="button" id="btnStartGame" class="btn-primary">Iniciar partida</button>
+                        <button type="button" id="btnStartGame" class="btn-primary"></button>
                         <button type="button" id="btnRestart" class="btn-secondary" hidden>Reiniciar partida</button>
                         <div class="overlay-links">
+                            <button type="button" id="btnMenu" class="btn-secondary" hidden>Menu inicial</button>
                             <button type="button" id="btnTutorial" class="btn-secondary" hidden>Ver tutorial</button>
                             <button type="button" id="btnAlbum" class="btn-secondary"></button>
                         </div>
@@ -207,7 +205,7 @@
     <dialog class="dialog" id="quizDialog" aria-labelledby="quizQuestion">
         <p class="dialog-tag" id="quizStep"></p>
         <p id="quizIntro">Acabaram as chances, mas a química pode salvar você: acerte 2 de 3 e continue jogando.</p>
-        <h2 id="quizQuestion"></h2>
+        <h2 id="quizQuestion" tabindex="-1" autofocus></h2>
         <div class="quiz-options" id="quizOptions"></div>
         <p class="quiz-feedback" id="quizFeedback" role="status"></p>
         <button type="button" class="btn-dialog" id="btnQuizNext" hidden></button>
@@ -216,7 +214,7 @@
 
     <!-- RELATÓRIO FINAL -->
     <dialog class="dialog" id="reportDialog" aria-labelledby="reportTitle">
-        <h2 id="reportTitle">Resultado do experimento</h2>
+        <h2 id="reportTitle" tabindex="-1" autofocus>Resultado do experimento</h2>
         <div class="report-stats">
             <div class="stat"><span>Pontos</span><strong id="reportScore"></strong></div>
             <div class="stat"><span>Nível</span><strong id="reportLevel"></strong></div>
@@ -234,13 +232,13 @@
             <p id="reportFact"></p>
         </div>
         <button type="button" class="btn-dialog" id="btnReportRestart">Jogar novamente</button>
-        <button type="button" class="btn-dialog-link" id="btnReportClose">Fechar</button>
+        <button type="button" class="btn-dialog-link" id="btnReportMenu">Menu inicial</button>
     </dialog>
 
     <!-- ÁLBUM DE SUBSTÂNCIAS -->
     <dialog class="dialog album" id="albumDialog" aria-labelledby="albumTitle">
         <div id="albumOverview">
-            <h2 id="albumTitle">Álbum de substâncias</h2>
+            <h2 id="albumTitle" tabindex="-1" autofocus>Álbum de substâncias</h2>
             <p id="albumCount"></p>
             <div class="mission-track"><div id="albumBar"></div></div>
             <div class="album-list" id="albumList"><!-- Preenchido via JS --></div>
@@ -259,6 +257,10 @@
                 <dt>No dia a dia</dt><dd id="albumUse"></dd>
                 <dt>Curiosidade</dt><dd id="albumFact"></dd>
             </dl>
+            <div class="album-steps" id="albumSteps">
+                <button type="button" class="quiz-option" id="btnAlbumPrev">Anterior</button>
+                <button type="button" class="quiz-option" id="btnAlbumNext">Próxima</button>
+            </div>
             <button type="button" class="btn-dialog" id="btnAlbumBack">Voltar ao álbum</button>
         </div>
         <button type="button" class="btn-dialog-link" id="btnAlbumClose">Fechar</button>
@@ -337,6 +339,7 @@
     <script src="js/render.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/quiz.js"></script>
+    <script src="js/menus.js"></script>
     <script src="js/game.js"></script>
     <script src="js/input.js"></script>
     <script src="js/main.js"></script>

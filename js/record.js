@@ -42,7 +42,7 @@ function renderRecord() {
     // Na tela sobre o tabuleiro, o recorde é o do assunto escolhido para a próxima partida
     const next = records[selectedMode];
     const overlayEl = document.getElementById('overlayRecord');
-    overlayEl.hidden = !isBetweenGames() || next.score === 0;
+    overlayEl.hidden = game.status !== STATE.START || next.score === 0;
     overlayEl.textContent = `Recorde: ${next.score.toLocaleString('pt-BR')} pontos, nível ${next.level}`;
 }
 

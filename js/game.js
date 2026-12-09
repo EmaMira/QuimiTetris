@@ -33,13 +33,6 @@ function triggerGameOver() {
     game.status = STATE.GAMEOVER;
     saveRecord();
     setStatusBanner('Fim de experimento');
-    showOverlay(
-        'Fim de experimento',
-        'Reator saturado',
-        'Suas chances acabaram. Veja o resultado e tente de novo.',
-        'Jogar novamente',
-        { summary: true }
-    );
     if (game.quizUsed) openReport();
     else openQuiz();
 }

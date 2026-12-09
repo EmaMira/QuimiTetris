@@ -107,19 +107,10 @@ async function finishTutorialStep() {
 
 function completeTutorial() {
     closeTutorial();
-    resetGameState();
-    game.activePiece = null;
-    game.status = STATE.START;
-    previewMode();
-    updateHUD();
+    game.score = 0; // pontos de treino não valem recorde
+    openStartMenu();
     sound.levelUp();
-    setStatusBanner('Pronto para sintetizar');
-    showOverlay(
-        'Tutorial concluído',
-        'Você já sabe jogar!',
-        'Agora as peças caem sozinhas. Veja no receituário o que dá para formar.',
-        'Iniciar partida'
-    );
+    showStartMenu('Tutorial concluído', 'Você já sabe jogar!', 'Agora as peças caem sozinhas. Veja no receituário o que dá para formar.');
 }
 
 // Concluído ou pulado, não aparece mais sozinho

@@ -311,41 +311,79 @@ kbd {
 }
 
 .mode-field {
-    display: flex;
-    align-items: center;
-    gap: 8px;
     max-width: 100%;
+    border: none;
+}
+
+.mode-field legend {
+    margin: 0 auto 6px;
     font-size: 0.85rem;
     font-weight: 700;
     color: #b9c6e4;
 }
 
-.mode-field select {
-    min-width: 0;
-    min-height: 40px;
-    padding: 0 8px;
-    border: 2px solid rgba(255, 255, 255, 0.25);
-    border-radius: 10px;
-    background: #2c334a;
-    color: #ffffff;
-    font: 700 0.9rem var(--font-main);
+.mode-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
 }
 
-.overlay-summary {
+.mode-options label {
+    position: relative;
+    cursor: pointer;
+}
+
+/* O botão de opção cobre o rótulo, invisível, e continua acessível */
+.mode-options input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.mode-options span {
     display: flex;
-    gap: 28px;
-}
-
-.overlay-summary span {
-    display: block;
-    font-size: 0.8rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 0.85rem;
     font-weight: 700;
-    color: #b9c6e4;
+    color: #d5deef;
 }
 
-.overlay-summary strong {
-    font-family: var(--font-display);
-    font-size: 1.6rem;
+.mode-options input:checked + span {
+    background: #cfe0ff;
+    color: var(--navy-dark);
+}
+
+.board-overlay button:focus-visible,
+.mode-options input:focus-visible + span {
+    outline: 3px solid #ffb020;
+    outline-offset: 2px;
+}
+
+.dialog h2:focus {
+    outline: none;
+}
+
+.btn-tool:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.album-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.album-steps .quiz-option {
+    text-align: center;
 }
 
 .btn-primary,

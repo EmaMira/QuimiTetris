@@ -57,29 +57,32 @@ function updateTimerDisplay() {
     if (el.textContent !== text) el.textContent = text;
 }
 
-function showOverlay(tag, title, desc, btnText, { summary = false, restart = false, elements = [], mission = '' } = {}) {
+function showOverlay(tag, title, desc, btnText, { restart = false, elements = [], mission = '' } = {}) {
+    const isStart = game.status === STATE.START;
     document.getElementById('overlayTag').textContent = tag;
     document.getElementById('overlayTitle').textContent = title;
     document.getElementById('overlayDesc').textContent = desc;
     document.getElementById('btnStartGame').textContent = btnText;
     document.getElementById('btnRestart').hidden = !restart;
-    document.getElementById('overlaySummary').hidden = !summary;
-    document.getElementById('btnTutorial').hidden = !isBetweenGames();
-    document.getElementById('modeField').hidden = !isBetweenGames();
+    document.getElementById('btnMenu').hidden = !restart;
+    document.getElementById('btnTutorial').hidden = !isStart || !tutorial.done; // na primeira vez, já começa por ele
+    document.getElementById('modeField').hidden = !isStart;
     document.getElementById('btnAlbum').hidden = Boolean(mission); // só fora do aviso de nível
     renderRecord();
-    document.getElementById('finalScore').textContent = game.score.toLocaleString('pt-BR');
-    document.getElementById('finalSubstances').textContent = game.substances;
-    document.getElementById('finalLevel').textContent = game.level;
     showNewElements(elements);
     document.getElementById('overlayMission').hidden = !mission;
     document.getElementById('overlayMission').textContent = mission;
     document.getElementById('boardOverlay').classList.remove('hidden');
+    updatePauseButton(true);
+    markMenuOpened();
 }
 
-// Antes da primeira partida ou depois do fim de jogo
-function isBetweenGames() {
-    return game.status === STATE.START || game.status === STATE.GAMEOVER;
+// Vira "continuar" durante a pausa e fica inativo antes da partida
+function updatePauseButton(isOverlayOpen) {
+    const button = document.getElementById('btnPause');
+    button.disabled = isOverlayOpen && game.status === STATE.START;
+    button.setAttribute('aria-label', isOverlayOpen ? 'Continuar' : 'Pausar');
+    document.getElementById('pauseIcon').setAttribute('href', isOverlayOpen ? '#i-play' : '#i-pause');
 }
 
 function showNewElements(elements) {
@@ -110,6 +113,7 @@ function updateUnlocked() {
 
 function hideOverlay() {
     document.getElementById('boardOverlay').classList.add('hidden');
+    updatePauseButton(false);
 }
 
 let statusTimeout = null;
