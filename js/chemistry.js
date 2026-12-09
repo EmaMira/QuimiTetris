@@ -3,7 +3,7 @@
 
 const DIRECTIONS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-// Lista as reações prontas: [{ recipe, cells }], com o átomo central em cells[0].
+// Lista as substâncias formadas: [{ recipe, cells }], com o átomo central em cells[0].
 // Cada átomo entra em uma só reação. A ordem de RECIPES define a prioridade.
 function findReactions(board) {
     const reactions = [];

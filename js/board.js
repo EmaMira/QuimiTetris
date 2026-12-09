@@ -14,7 +14,9 @@ function placePiece(board, piece) {
     }
 }
 
+// Derruba os átomos soltos e devolve quantas linhas cada um desceu
 function applyGravity(board) {
+    const falls = new Map();
     for (let c = 0; c < COLS; c++) {
         let writeRow = ROWS - 1;
         for (let r = ROWS - 1; r >= 0; r--) {
@@ -22,9 +24,11 @@ function applyGravity(board) {
             if (el === null) continue;
             board[r][c] = null;
             board[writeRow][c] = el;
+            if (writeRow !== r) falls.set(`${writeRow},${c}`, writeRow - r);
             writeRow--;
         }
     }
+    return falls;
 }
 
 // Onde cada átomo da peça vai parar, já considerando a gravidade individual

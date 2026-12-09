@@ -1,39 +1,136 @@
 /* Entrada do jogador: teclado, botões e toque. */
 
+/* --------------------------------------------------------------------------
+   COMANDOS CONTÍNUOS (segurar para repetir)
+   -------------------------------------------------------------------------- */
+
+const held = {
+    direction: 0, // -1 esquerda, 1 direita, 0 parado
+    timer: 0,
+    left: false,
+    right: false,
+    down: false
+};
+
+function pressDirection(side) {
+    held[side] = true;
+    startDirection(side === 'left' ? -1 : 1);
+}
+
+function startDirection(direction) {
+    held.direction = direction;
+    held.timer = -HOLD_DELAY; // espera antes de começar a repetir
+    movePiece(direction, 0);
+}
+
+function releaseDirection(side) {
+    if (!held[side]) return;
+    held[side] = false;
+    const opposite = side === 'left' ? 'right' : 'left';
+    const releasedDirection = side === 'left' ? -1 : 1;
+    if (held.direction !== releasedDirection) return;
+    if (held[opposite]) startDirection(-releasedDirection);
+    else held.direction = 0;
+}
+
+function pressDown() {
+    held.down = true;
+    softDrop();
+}
+
+// Cada peça nova exige apertar de novo, para não descer sem querer
+function releaseSoftDrop() {
+    held.down = false;
+}
+
+function releaseAllInputs() {
+    held.left = held.right = held.down = false;
+    held.direction = 0;
+}
+
+// Chamado a cada quadro durante a partida
+function updateHeldInputs(deltaTime) {
+    if (held.direction === 0) return;
+    held.timer += deltaTime;
+    while (held.timer >= HOLD_REPEAT) {
+        held.timer -= HOLD_REPEAT;
+        movePiece(held.direction, 0);
+    }
+}
+
+const ACTIONS = {
+    left: { press: () => pressDirection('left'), release: () => releaseDirection('left') },
+    right: { press: () => pressDirection('right'), release: () => releaseDirection('right') },
+    down: { press: pressDown, release: releaseSoftDrop },
+    rotate: { press: () => rotatePiece(1) },
+    rotateBack: { press: () => rotatePiece(-1) },
+    drop: { press: hardDrop }
+};
+
+/* --------------------------------------------------------------------------
+   TECLADO
+   -------------------------------------------------------------------------- */
+
 const KEY_ACTIONS = {
-    ArrowLeft: () => movePiece(-1, 0),
-    KeyA: () => movePiece(-1, 0),
-    ArrowRight: () => movePiece(1, 0),
-    KeyD: () => movePiece(1, 0),
-    ArrowDown: softDrop,
-    KeyS: softDrop,
-    ArrowUp: rotatePiece,
-    KeyW: rotatePiece,
-    Space: hardDrop,
-    KeyE: reactAll
+    ArrowLeft: ACTIONS.left,
+    KeyA: ACTIONS.left,
+    ArrowRight: ACTIONS.right,
+    KeyD: ACTIONS.right,
+    ArrowDown: ACTIONS.down,
+    KeyS: ACTIONS.down,
+    ArrowUp: ACTIONS.rotate,
+    KeyW: ACTIONS.rotate,
+    KeyX: ACTIONS.rotate,
+    KeyZ: ACTIONS.rotateBack,
+    Space: ACTIONS.drop
 };
 
 function setupKeyboard() {
     document.addEventListener('keydown', e => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
-        if (e.code === 'Escape' && document.body.classList.contains('recipes-open')) {
-            closeRecipes();
+
+        if (document.body.classList.contains('recipes-open')) {
+            if (e.code === 'Escape') closeRecipes();
             return;
         }
-        if (document.body.classList.contains('recipes-open')) return;
-        if (e.code === 'KeyP') {
+        if (e.code === 'KeyP' || e.code === 'Escape') {
             if (!e.repeat) togglePause();
+            return;
+        }
+        if (e.code === 'KeyM') {
+            if (!e.repeat) toggleSound();
+            return;
+        }
+
+        const inGame = game.status === STATE.PLAYING || game.status === STATE.RESOLVING;
+        if (!inGame) {
+            // Enter inicia ou continua, a menos que um botão já esteja em foco
+            if (e.code === 'Enter' && !e.repeat && e.target.tagName !== 'BUTTON') startOrResume();
             return;
         }
 
         const action = KEY_ACTIONS[e.code];
-        const inGame = game.status === STATE.PLAYING || game.status === STATE.RESOLVING;
-        if (!action || !inGame) return;
+        if (!action) return;
         e.preventDefault(); // impede rolar a página durante a partida
-        if ((e.code === 'Space' || e.code === 'KeyE') && e.repeat) return;
-        action();
+        if (!e.repeat) action.press();
     });
+
+    document.addEventListener('keyup', e => {
+        const action = KEY_ACTIONS[e.code];
+        if (action && action.release) action.release();
+    });
+
+    window.addEventListener('blur', releaseAllInputs);
 }
+
+function startOrResume() {
+    if (game.status === STATE.PAUSED) togglePause();
+    else startGame();
+}
+
+/* --------------------------------------------------------------------------
+   BOTÕES
+   -------------------------------------------------------------------------- */
 
 function setupButtons() {
     const onClick = (id, action) => {
@@ -43,83 +140,100 @@ function setupButtons() {
             action();
         });
     };
-
-    onClick('btnStartGame', () => (game.status === STATE.PAUSED ? togglePause() : startGame()));
-    onClick('btnReact', reactAll);
-    onClick('btnLeft', () => movePiece(-1, 0));
-    onClick('btnRight', () => movePiece(1, 0));
-    onClick('btnRotate', rotatePiece);
-    onClick('btnDown', softDrop);
-    onClick('btnDrop', hardDrop);
-    onClick('btnPause', togglePause);
+    onClick('btnStartGame', startOrResume);
     onClick('btnRestart', startGame);
+    onClick('btnPause', togglePause);
+    onClick('btnSound', toggleSound);
     onClick('btnRecipes', openRecipes);
     onClick('btnCloseRecipes', closeRecipes);
-    onClick('btnSound', () => {
-        sound.enabled = !sound.enabled;
-        document.getElementById('soundIcon').textContent = sound.enabled ? '🔊' : '🔇';
+
+    setupHoldButton('btnLeft', ACTIONS.left);
+    setupHoldButton('btnRight', ACTIONS.right);
+    setupHoldButton('btnDown', ACTIONS.down);
+    setupHoldButton('btnDrop', ACTIONS.drop);
+    setupHoldButton('btnRotate', ACTIONS.rotate);
+}
+
+// Responde ao encostar (sem esperar soltar) e repete enquanto o botão estiver pressionado
+function setupHoldButton(id, { press, release = () => {} }) {
+    const button = document.getElementById(id);
+    button.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        press();
     });
-}
-
-// Reage a substância clicada ou tocada. Retorna false se não houver nenhuma ali.
-function reactAtPoint(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    const c = Math.floor((clientX - rect.left) / rect.width * COLS);
-    const r = Math.floor((clientY - rect.top) / rect.height * ROWS);
-    return reactAt(r, c);
-}
-
-function setupMouse() {
-    canvas.addEventListener('pointerup', e => {
-        if (e.pointerType === 'mouse' && e.button === 0) reactAtPoint(e.clientX, e.clientY);
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
+        button.addEventListener(type, release);
+    }
+    button.addEventListener('click', e => {
+        if (e.detail !== 0) return; // só cliques vindos do teclado ou leitor de tela
+        press();
+        release();
     });
+    button.addEventListener('contextmenu', e => e.preventDefault());
 }
 
-// Arrastar para os lados move, tocar gira (ou reage, sobre uma substância pronta) e deslizar para baixo encaixa
+/* --------------------------------------------------------------------------
+   TOQUE NO TABULEIRO
+   Arrastar move a peça junto com o dedo, tocar gira e um deslize rápido encaixa.
+   -------------------------------------------------------------------------- */
+
 function setupTouch() {
-    const TAP_LIMIT = 14;
-    const SWIPE_DOWN = 40;
-    let start = null;
-    let lastX = 0;
-    let dragged = false;
+    const AXIS_LIMIT = 10; // px até decidir entre toque e arrasto
+    const FLICK_SPEED = 0.7; // px por ms
+    const FLICK_DISTANCE = 45;
+    let gesture = null;
 
     canvas.addEventListener('touchstart', e => {
         if (game.status !== STATE.PLAYING) return;
         const t = e.touches[0];
-        start = { x: t.clientX, y: t.clientY, piece: game.activePiece };
-        lastX = t.clientX;
-        dragged = false;
+        gesture = {
+            startX: t.clientX, startY: t.clientY,
+            lastX: t.clientX, lastY: t.clientY,
+            startTime: e.timeStamp,
+            axis: null,
+            piece: game.activePiece
+        };
     }, { passive: true });
 
     canvas.addEventListener('touchmove', e => {
-        if (!start || start.piece !== game.activePiece) return;
-        const x = e.touches[0].clientX;
+        // Para de responder se a peça encaixou enquanto o dedo estava na tela
+        if (!gesture || gesture.piece !== game.activePiece) return;
+        const { clientX, clientY } = e.touches[0];
+        const dx = clientX - gesture.startX;
+        const dy = clientY - gesture.startY;
+        if (!gesture.axis && Math.max(Math.abs(dx), Math.abs(dy)) >= AXIS_LIMIT) {
+            gesture.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+        }
+
         const cell = canvas.getBoundingClientRect().width / COLS;
-        while (Math.abs(x - lastX) >= cell) {
-            const dir = Math.sign(x - lastX);
-            movePiece(dir, 0);
-            lastX += dir * cell;
-            dragged = true;
+        if (gesture.axis === 'x') {
+            while (Math.abs(clientX - gesture.lastX) >= cell) {
+                const direction = Math.sign(clientX - gesture.lastX);
+                movePiece(direction, 0);
+                gesture.lastX += direction * cell;
+            }
+        } else if (gesture.axis === 'y') {
+            while (clientY - gesture.lastY >= cell) {
+                softDrop();
+                gesture.lastY += cell;
+            }
         }
     }, { passive: true });
 
     canvas.addEventListener('touchend', e => {
-        // Ignora o gesto se a peça encaixou enquanto o dedo estava na tela
-        if (!start || start.piece !== game.activePiece) {
-            start = null;
+        const g = gesture;
+        gesture = null;
+        if (!g || g.piece !== game.activePiece) return;
+        if (!g.axis) {
+            rotatePiece(1);
             return;
         }
-        const dx = e.changedTouches[0].clientX - start.x;
-        const dy = e.changedTouches[0].clientY - start.y;
-        start = null;
-        if (dragged) return;
-        if (Math.abs(dx) < TAP_LIMIT && Math.abs(dy) < TAP_LIMIT) {
-            if (!reactAtPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY)) rotatePiece();
-        }
-        else if (dy > SWIPE_DOWN && dy > Math.abs(dx)) hardDrop();
+        const dy = e.changedTouches[0].clientY - g.startY;
+        const speed = dy / Math.max(1, e.timeStamp - g.startTime);
+        if (g.axis === 'y' && dy > FLICK_DISTANCE && speed > FLICK_SPEED) hardDrop();
     }, { passive: true });
 
-    canvas.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+    canvas.addEventListener('touchcancel', () => { gesture = null; }, { passive: true });
 }
 
 function setupAutoPause() {

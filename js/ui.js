@@ -1,39 +1,46 @@
 /* Interface em HTML: placar, avisos, telas sobre o tabuleiro e receituário. */
 
 function initUILists() {
-    // 1. Renderiza Receituário à direita com mini-blocos coloridos
-    const recipesContainer = document.getElementById('recipesList');
-    recipesContainer.innerHTML = RECIPES.map(r => `
-        <div class="recipe-row" id="recipe-${r.id}">
-            <div class="recipe-tile-badge" style="background-color: ${r.badgeColor};">${r.formula}</div>
-            <div class="recipe-details">
-                <div class="recipe-details-title">
-                    <span>${r.name}</span>
-                    <span class="recipe-pts-tag">+${r.points} pts</span>
-                </div>
-                <div class="recipe-details-desc">${r.desc}</div>
+    document.getElementById('recipesList').innerHTML = RECIPES.map(r => `
+        <div class="recipe" id="recipe-${r.id}" title="${r.desc}">
+            <canvas aria-hidden="true"></canvas>
+            <div>
+                <strong>${r.formula}</strong>
+                <span>${r.name}</span>
+                <small>${r.points} pts</small>
             </div>
         </div>
     `).join('');
 
-    // 2. Renderiza os 11 Elementos Químicos coloridos abaixo do cartão branco
-    const tilesRow = document.getElementById('availableTilesRow');
-    tilesRow.innerHTML = Object.values(ELEMENTS).map(el => `
-        <div class="domino-element-card" style="background-color: ${el.color};" title="${el.name} (${el.symbol}) — ${el.role}">
-            <span class="el-num">${el.atomic}</span>
-            ${el.noble ? '<span class="el-noble-star" title="Gás Nobre Inerte">★</span>' : ''}
-            <span class="el-sym">${el.symbol}</span>
-            <span class="el-val">${el.valence}</span>
+    const families = [
+        ['Não-metais', el => !el.metal && !el.noble],
+        ['Metais', el => el.metal],
+        ['Gases nobres', el => el.noble]
+    ];
+    document.getElementById('elementsLegend').innerHTML = families.map(([title, belongs]) => `
+        <div class="family">
+            <h3>${title}</h3>
+            <div class="family-atoms">
+                ${Object.values(ELEMENTS).filter(belongs).map(el => `
+                    <div class="element" id="element-${el.symbol}" title="${el.role}">
+                        <canvas aria-hidden="true"></canvas>
+                        <span>${el.name}</span>
+                    </div>
+                `).join('')}
+            </div>
         </div>
     `).join('');
 }
 
 function updateHUD() {
-    document.getElementById('scoreVal').textContent = game.score;
+    document.getElementById('scoreVal').textContent = game.score.toLocaleString('pt-BR');
     document.getElementById('levelVal').textContent = game.level;
     document.getElementById('substancesVal').textContent = game.substances;
-    document.getElementById('chancesVal').textContent =
-        '❤️'.repeat(game.chances) + '🤍'.repeat(MAX_CHANCES - game.chances);
+    const hearts = document.getElementById('chancesVal');
+    hearts.setAttribute('aria-label', `${game.chances} de ${MAX_CHANCES} chances`);
+    hearts.innerHTML = Array.from({ length: MAX_CHANCES }, (_, i) =>
+        `<svg class="heart ${i < game.chances ? '' : 'lost'}"><use href="#i-heart"/></svg>`
+    ).join('');
     updateTimerDisplay();
 }
 
@@ -46,13 +53,14 @@ function updateTimerDisplay() {
     if (el.textContent !== text) el.textContent = text;
 }
 
-function showOverlay(tag, title, desc, btnText, showStats) {
+function showOverlay(tag, title, desc, btnText, { summary = false, restart = false } = {}) {
     document.getElementById('overlayTag').textContent = tag;
     document.getElementById('overlayTitle').textContent = title;
     document.getElementById('overlayDesc').textContent = desc;
     document.getElementById('btnStartGame').textContent = btnText;
-    document.getElementById('overlaySummary').style.display = showStats ? 'grid' : 'none';
-    document.getElementById('finalScore').textContent = game.score;
+    document.getElementById('btnRestart').hidden = !restart;
+    document.getElementById('overlaySummary').hidden = !summary;
+    document.getElementById('finalScore').textContent = game.score.toLocaleString('pt-BR');
     document.getElementById('finalSubstances').textContent = game.substances;
     document.getElementById('boardOverlay').classList.remove('hidden');
 }
@@ -70,30 +78,22 @@ function setStatusBanner(msg, isReaction = false) {
     pill.classList.toggle('reaction-active', isReaction);
     statusTimeout = setTimeout(() => {
         pill.classList.remove('reaction-active');
-        if (game.status === STATE.PLAYING) text.textContent = 'Monte e faça reagir!';
+        if (game.status === STATE.PLAYING) text.textContent = 'Sintetizando';
     }, 2200);
 }
 
 let recipeTimeout = null;
 function highlightRecipes(ids) {
     clearTimeout(recipeTimeout);
-    const clear = () => document.querySelectorAll('.recipe-row.highlighted').forEach(el => el.classList.remove('highlighted'));
+    const clear = () => document.querySelectorAll('.recipe.highlighted').forEach(el => el.classList.remove('highlighted'));
     clear();
-    for (const id of ids) {
-        const card = document.getElementById(`recipe-${id}`);
-        void card.offsetWidth; // reinicia a animação se a receita se repetir
-        card.classList.add('highlighted');
-    }
+    ids.forEach(id => document.getElementById(`recipe-${id}`).classList.add('highlighted'));
     recipeTimeout = setTimeout(clear, 1800);
 }
 
-// Mostra no botão Reagir quais substâncias estão prontas
-function updateReactButton() {
-    const formulas = game.reactions.map(({ recipe }) => recipe.formula);
-    const extra = formulas.length > 3 ? ` +${formulas.length - 3}` : '';
-    document.getElementById('reactLabel').textContent =
-        formulas.length ? `Reagir: ${formulas.slice(0, 3).join(', ')}${extra}` : 'Reagir';
-    document.getElementById('btnReact').classList.toggle('ready', formulas.length > 0);
+function toggleSound() {
+    sound.enabled = !sound.enabled;
+    document.getElementById('soundIcon').setAttribute('href', sound.enabled ? '#i-sound' : '#i-mute');
 }
 
 // Gaveta de receitas (celular): pausa ao abrir e retoma ao fechar

@@ -3,8 +3,8 @@
 const DOMINO_CHANCE = 0.75;
 const REROLL_EQUAL_CHANCE = 0.65; // evita dominós com dois átomos iguais
 
-// Deslocamentos tentados quando o giro não cabe: lados, baixo (teto) e cima (chão)
-const ROTATION_KICKS = [[0, 0], [-1, 0], [1, 0], [0, 1], [0, -1]];
+// Deslocamentos tentados quando o giro não cabe: lados e cima (chão)
+const ROTATION_KICKS = [[0, 0], [-1, 0], [1, 0], [0, -1]];
 
 function pickRandomElement(excludeNoble = false) {
     const keys = Object.keys(ELEMENTS).filter(k => !excludeNoble || !ELEMENTS[k].noble);
@@ -45,29 +45,44 @@ function movePiece(dx, dy) {
     if (!canPlace(game.board, piece, dx, dy)) return false;
     piece.x += dx;
     piece.y += dy;
+    delayLock();
     if (dx !== 0) sound.move();
     return true;
 }
 
-function rotatePiece() {
+// direction: 1 = horário, -1 = anti-horário
+function rotatePiece(direction = 1) {
     const piece = game.activePiece;
     if (game.status !== STATE.PLAYING || !piece || piece.blocks.length < 2) return;
-    const rotated = piece.blocks.map(b => ({ dx: -b.dy, dy: b.dx, el: b.el }));
+
+    // Gira e realinha ao canto, para a peça não "andar" a cada giro
+    const turned = piece.blocks.map(b => ({ dx: -b.dy * direction, dy: b.dx * direction, el: b.el }));
+    const minX = Math.min(...turned.map(b => b.dx));
+    const minY = Math.min(...turned.map(b => b.dy));
+    const rotated = turned.map(b => ({ dx: b.dx - minX, dy: b.dy - minY, el: b.el }));
+
     for (const [kx, ky] of ROTATION_KICKS) {
-        if (canPlace(game.board, piece, kx, ky, rotated)) {
-            piece.x += kx;
-            piece.y += ky;
-            piece.blocks = rotated;
-            sound.rotate();
-            return;
-        }
+        if (!canPlace(game.board, piece, kx, ky, rotated)) continue;
+        piece.x += kx;
+        piece.y += ky;
+        piece.blocks = rotated;
+        delayLock();
+        sound.rotate();
+        return;
     }
 }
 
+// Mover ou girar reinicia o tempo de encaixe, até um limite por peça
+function delayLock() {
+    if (game.lockResets >= MAX_LOCK_RESETS) return;
+    if (game.lockTimer > 0) game.lockResets++;
+    game.lockTimer = 0;
+}
+
 function softDrop() {
+    game.dropCounter = 0;
     if (!movePiece(0, 1)) return;
     game.score += 1;
-    game.dropCounter = 0;
     updateHUD();
 }
 
@@ -80,4 +95,23 @@ function hardDrop() {
     }
     sound.drop();
     lockAndEvaluate();
+}
+
+// Queda automática e encaixe, chamado a cada quadro
+function updatePiece(deltaTime, isSoftDropping) {
+    if (!canPlace(game.board, game.activePiece, 0, 1)) {
+        game.lockTimer += deltaTime;
+        if (game.lockTimer >= LOCK_DELAY) {
+            sound.drop();
+            lockAndEvaluate();
+        }
+        return;
+    }
+    game.dropCounter += deltaTime;
+    if (isSoftDropping) {
+        if (game.dropCounter >= SOFT_DROP_INTERVAL) softDrop();
+    } else if (game.dropCounter >= game.dropInterval) {
+        game.dropCounter = 0;
+        movePiece(0, 1);
+    }
 }
