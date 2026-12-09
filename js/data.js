@@ -14,24 +14,45 @@ const ELEMENTS = {
     Ne: { symbol: 'Ne', atomic: 10, valence: '8e⁻', name: 'Neônio',     role: 'Gás Nobre (Inerte)',        noble: true,  color: '#c5e35f', weight: 4 }
 };
 
+// Carga do íon que cada elemento forma nos compostos iônicos
+const ION_CHARGES = { Na: 1, K: 1, Ca: 2, Mg: 2, Cl: -1, O: -2 };
+
 // Receituário. "center" é o átomo que precisa tocar todos os outros (nos pares, qualquer um dos dois).
 // A ordem define a prioridade: substâncias maiores primeiro.
+// "bond" é a ordem da ligação covalente (1 simples, 2 dupla, 3 tripla); "state" define o efeito visual.
 const RECIPES = [
-    { id: 'CH4', formula: 'CH₄', name: 'Metano', center: 'C', req: { C: 1, H: 4 }, points: 500, desc: 'C no centro, cercado por 4 H (covalente)' },
-    { id: 'NH3', formula: 'NH₃', name: 'Amônia', center: 'N', req: { N: 1, H: 3 }, points: 400, desc: 'N no centro, ligado a 3 H (covalente)' },
-    { id: 'CO2', formula: 'CO₂', name: 'Dióxido de Carbono', center: 'C', req: { C: 1, O: 2 }, points: 350, desc: 'C entre 2 O: O=C=O (covalente)' },
-    { id: 'CaCl2', formula: 'CaCl₂', name: 'Cloreto de Cálcio', center: 'Ca', req: { Ca: 1, Cl: 2 }, points: 350, desc: 'Ca²⁺ entre 2 Cl⁻ (iônica)' },
-    { id: 'MgCl2', formula: 'MgCl₂', name: 'Cloreto de Magnésio', center: 'Mg', req: { Mg: 1, Cl: 2 }, points: 350, desc: 'Mg²⁺ entre 2 Cl⁻ (iônica)' },
-    { id: 'Na2O', formula: 'Na₂O', name: 'Óxido de Sódio', center: 'O', req: { Na: 2, O: 1 }, points: 340, desc: 'O²⁻ entre 2 Na⁺ (iônica)' },
-    { id: 'K2O', formula: 'K₂O', name: 'Óxido de Potássio', center: 'O', req: { K: 2, O: 1 }, points: 340, desc: 'O²⁻ entre 2 K⁺ (iônica)' },
-    { id: 'H2O', formula: 'H₂O', name: 'Água', center: 'O', req: { H: 2, O: 1 }, points: 300, desc: 'O no centro, ligado a 2 H (covalente)' },
-    { id: 'CaO', formula: 'CaO', name: 'Óxido de Cálcio', center: 'Ca', req: { Ca: 1, O: 1 }, points: 260, desc: 'Cal virgem: Ca²⁺ + O²⁻ (iônica)' },
-    { id: 'MgO', formula: 'MgO', name: 'Óxido de Magnésio', center: 'Mg', req: { Mg: 1, O: 1 }, points: 260, desc: 'Antiácido: Mg²⁺ + O²⁻ (iônica)' },
-    { id: 'NaCl', formula: 'NaCl', name: 'Cloreto de Sódio', center: 'Na', req: { Na: 1, Cl: 1 }, points: 250, desc: 'Sal de cozinha: Na⁺ + Cl⁻ (iônica)' },
-    { id: 'KCl', formula: 'KCl', name: 'Cloreto de Potássio', center: 'K', req: { K: 1, Cl: 1 }, points: 250, desc: 'Sal mineral: K⁺ + Cl⁻ (iônica)' },
-    { id: 'HCl', formula: 'HCl', name: 'Cloreto de Hidrogênio', center: 'H', req: { H: 1, Cl: 1 }, points: 220, desc: 'Em água, forma o ácido clorídrico (covalente)' },
-    { id: 'N2', formula: 'N₂', name: 'Gás Nitrogênio', center: 'N', req: { N: 2 }, points: 160, desc: 'Substância simples: N≡N (covalente)' },
-    { id: 'Cl2', formula: 'Cl₂', name: 'Gás Cloro', center: 'Cl', req: { Cl: 2 }, points: 160, desc: 'Substância simples: Cl–Cl (covalente)' },
-    { id: 'O2', formula: 'O₂', name: 'Gás Oxigênio', center: 'O', req: { O: 2 }, points: 150, desc: 'Substância simples: O=O (covalente)' },
-    { id: 'H2', formula: 'H₂', name: 'Gás Hidrogênio', center: 'H', req: { H: 2 }, points: 140, desc: 'Substância simples: H–H (covalente)' }
+    { id: 'CH4', formula: 'CH₄', name: 'Metano', center: 'C', req: { C: 1, H: 4 }, points: 500, desc: 'C no centro, cercado por 4 H (covalente)',
+      state: 'gas', bond: 1, fact: 'O metano é o principal componente do gás natural.' },
+    { id: 'NH3', formula: 'NH₃', name: 'Amônia', center: 'N', req: { N: 1, H: 3 }, points: 400, desc: 'N no centro, ligado a 3 H (covalente)',
+      state: 'gas', bond: 1, fact: 'A amônia é usada na fabricação de fertilizantes.' },
+    { id: 'CO2', formula: 'CO₂', name: 'Dióxido de Carbono', center: 'C', req: { C: 1, O: 2 }, points: 350, desc: 'C entre 2 O: O=C=O (covalente)',
+      state: 'gas', bond: 2, fact: 'As plantas usam o gás carbônico na fotossíntese.' },
+    { id: 'CaCl2', formula: 'CaCl₂', name: 'Cloreto de Cálcio', center: 'Ca', req: { Ca: 1, Cl: 2 }, points: 350, desc: 'Ca²⁺ entre 2 Cl⁻ (iônica)',
+      state: 'solid', fact: 'Absorve a umidade do ar e por isso é usado como secante.' },
+    { id: 'MgCl2', formula: 'MgCl₂', name: 'Cloreto de Magnésio', center: 'Mg', req: { Mg: 1, Cl: 2 }, points: 350, desc: 'Mg²⁺ entre 2 Cl⁻ (iônica)',
+      state: 'solid', fact: 'Está na água do mar e é usado para fazer tofu.' },
+    { id: 'Na2O', formula: 'Na₂O', name: 'Óxido de Sódio', center: 'O', req: { Na: 2, O: 1 }, points: 340, desc: 'O²⁻ entre 2 Na⁺ (iônica)',
+      state: 'solid', fact: 'Reage com a água e forma soda cáustica (NaOH).' },
+    { id: 'K2O', formula: 'K₂O', name: 'Óxido de Potássio', center: 'O', req: { K: 2, O: 1 }, points: 340, desc: 'O²⁻ entre 2 K⁺ (iônica)',
+      state: 'solid', fact: 'Os rótulos de adubo indicam o teor de potássio como K₂O.' },
+    { id: 'H2O', formula: 'H₂O', name: 'Água', center: 'O', req: { H: 2, O: 1 }, points: 300, desc: 'O no centro, ligado a 2 H (covalente)',
+      state: 'liquid', bond: 1, fact: 'A água é polar e por isso dissolve muitas substâncias.' },
+    { id: 'CaO', formula: 'CaO', name: 'Óxido de Cálcio', center: 'Ca', req: { Ca: 1, O: 1 }, points: 260, desc: 'Cal virgem: Ca²⁺ + O²⁻ (iônica)',
+      state: 'solid', fact: 'A cal virgem libera bastante calor ao reagir com a água.' },
+    { id: 'MgO', formula: 'MgO', name: 'Óxido de Magnésio', center: 'Mg', req: { Mg: 1, O: 1 }, points: 260, desc: 'Antiácido: Mg²⁺ + O²⁻ (iônica)',
+      state: 'solid', fact: 'É usado em antiácidos e em materiais que resistem a altas temperaturas.' },
+    { id: 'NaCl', formula: 'NaCl', name: 'Cloreto de Sódio', center: 'Na', req: { Na: 1, Cl: 1 }, points: 250, desc: 'Sal de cozinha: Na⁺ + Cl⁻ (iônica)',
+      state: 'solid', fact: 'No cristal de sal, íons Na⁺ e Cl⁻ se alternam em uma rede cúbica.' },
+    { id: 'KCl', formula: 'KCl', name: 'Cloreto de Potássio', center: 'K', req: { K: 1, Cl: 1 }, points: 250, desc: 'Sal mineral: K⁺ + Cl⁻ (iônica)',
+      state: 'solid', fact: 'É usado em fertilizantes e no sal com menos sódio.' },
+    { id: 'HCl', formula: 'HCl', name: 'Cloreto de Hidrogênio', center: 'H', req: { H: 1, Cl: 1 }, points: 220, desc: 'Em água, forma o ácido clorídrico (covalente)',
+      state: 'gas', bond: 1, fact: 'Dissolvido em água, forma o ácido clorídrico, presente no estômago.' },
+    { id: 'N2', formula: 'N₂', name: 'Gás Nitrogênio', center: 'N', req: { N: 2 }, points: 160, desc: 'Substância simples: N≡N (covalente)',
+      state: 'gas', bond: 3, fact: 'O gás nitrogênio é cerca de 78% do ar.' },
+    { id: 'Cl2', formula: 'Cl₂', name: 'Gás Cloro', center: 'Cl', req: { Cl: 2 }, points: 160, desc: 'Substância simples: Cl–Cl (covalente)',
+      state: 'gas', bond: 1, fact: 'É um gás tóxico, mas compostos de cloro ajudam a tratar a água.' },
+    { id: 'O2', formula: 'O₂', name: 'Gás Oxigênio', center: 'O', req: { O: 2 }, points: 150, desc: 'Substância simples: O=O (covalente)',
+      state: 'gas', bond: 2, fact: 'É produzido na fotossíntese e usado na respiração.' },
+    { id: 'H2', formula: 'H₂', name: 'Gás Hidrogênio', center: 'H', req: { H: 2 }, points: 140, desc: 'Substância simples: H–H (covalente)',
+      state: 'gas', bond: 1, fact: 'É a molécula mais leve que existe e pode servir de combustível.' }
 ];

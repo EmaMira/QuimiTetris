@@ -171,7 +171,7 @@ function drawFixedAtoms() {
     }
 }
 
-// Traços entre vizinhos que podem se ligar; mais fortes durante a reação
+// Traços entre vizinhos que podem se ligar
 function drawBonds() {
     const isFalling = performance.now() - game.fallStart < FALL_MS;
     ctx.save();
@@ -188,10 +188,87 @@ function drawBonds() {
         }
     }
 
-    ctx.lineWidth = 6;
-    for (const { cells: [center, ...others] } of game.reactions) {
-        for (const { r, c } of others) drawBond(center.r, center.c, r, c, 5);
+    ctx.restore();
+    game.reactions.forEach(drawReaction);
+}
+
+// Mostra o tipo de ligação: traços (covalente) ou elétrons transferidos (iônica)
+function drawReaction({ recipe, cells }) {
+    const [center, ...others] = cells;
+    if (!isIonic(recipe)) {
+        for (const other of others) {
+            const x = ((center.c + other.c) / 2 + 0.5) * CELL_SIZE;
+            const y = ((center.r + other.r) / 2 + 0.5) * CELL_SIZE;
+            drawCovalentBond(ctx, x, y, other.c - center.c, other.r - center.r, recipe.bond, 1);
+        }
+        return;
     }
+    const progress = REDUCED_MOTION ? 1 : Math.min(1, (performance.now() - game.reactionStart) / (HIGHLIGHT_MS * 0.6));
+    if (progress < 1) others.forEach(other => drawElectronTransfer(center, other, progress));
+    else cells.forEach(drawIonCharge);
+}
+
+// Um traço por par de elétrons compartilhado; (dx, dy) é a direção da ligação
+function drawCovalentBond(context, x, y, dx, dy, order, scale) {
+    const half = 6 * scale;
+    const spacing = 6.5 * scale;
+    context.save();
+    context.lineCap = 'round';
+    for (const [color, width] of [['#ffffff', 5.5], ['#161b2c', 2.5]]) {
+        context.strokeStyle = color;
+        context.lineWidth = width * scale;
+        for (let i = 0; i < order; i++) {
+            const offset = (i - (order - 1) / 2) * spacing;
+            const ox = x + dy * offset;
+            const oy = y + dx * offset;
+            drawLine(context, ox - dx * half, oy - dy * half, ox + dx * half, oy + dy * half);
+        }
+    }
+    context.restore();
+}
+
+// Elétrons saindo do metal em direção ao não-metal
+function drawElectronTransfer(cellA, cellB, progress) {
+    const elA = game.board[cellA.r][cellA.c];
+    const elB = game.board[cellB.r][cellB.c];
+    const [from, to] = ELEMENTS[elA].metal ? [cellA, cellB] : [cellB, cellA];
+    const count = Math.min(Math.abs(ION_CHARGES[elA]), Math.abs(ION_CHARGES[elB]));
+    const dc = to.c - from.c;
+    const dr = to.r - from.r;
+    const x = (from.c + 0.5 + dc * progress) * CELL_SIZE;
+    const y = (from.r + 0.5 + dr * progress) * CELL_SIZE;
+
+    ctx.save();
+    ctx.fillStyle = '#ffe066';
+    ctx.strokeStyle = '#161b2c';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < count; i++) {
+        const offset = (i - (count - 1) / 2) * 11;
+        ctx.beginPath();
+        ctx.arc(x + dr * offset, y + dc * offset, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    }
+    ctx.restore();
+}
+
+function drawIonCharge({ r, c }) {
+    const charge = ION_CHARGES[game.board[r][c]];
+    const size = Math.abs(charge) > 1 ? Math.abs(charge) : '';
+    const label = size + (charge > 0 ? '+' : '−');
+    const x = (c + 0.76) * CELL_SIZE;
+    const y = (r + 0.24) * CELL_SIZE;
+
+    ctx.save();
+    ctx.fillStyle = '#161b2c';
+    ctx.beginPath();
+    ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 11px "Nunito", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y + 0.5);
     ctx.restore();
 }
 
@@ -251,40 +328,71 @@ function drawPopups(deltaTime) {
     game.popups = game.popups.filter(p => p.life > 0);
 }
 
-function addParticles(cells) {
+// Efeito conforme o estado físico: gás solta bolhas, líquido pinga e sólido vira cristais
+const PARTICLE_STYLES = {
+    gas: { shape: 'bubble', gravity: -0.00025, speed: 0.05 },
+    liquid: { shape: 'drop', gravity: 0.0005, speed: 0.11 },
+    solid: { shape: 'crystal', gravity: 0.0002, speed: 0.13 }
+};
+
+function addReactionEffects(cells) {
     if (REDUCED_MOTION) return;
+    if (game.reactions.length === 0) {
+        addParticles(cells, 'gas'); // gases nobres
+        return;
+    }
+    for (const { recipe, cells: group } of game.reactions) addParticles(group, recipe.state);
+}
+
+function addParticles(cells, state) {
+    const { shape, gravity, speed: maxSpeed } = PARTICLE_STYLES[state];
     for (const { r, c } of cells) {
         const { color } = ELEMENTS[game.board[r][c]];
         for (let i = 0; i < 7; i++) {
             const angle = Math.random() * Math.PI * 2;
-            const speed = 0.04 + Math.random() * 0.11;
+            const speed = maxSpeed * (0.3 + Math.random() * 0.7);
             game.particles.push({
-                x: (c + 0.5) * CELL_SIZE,
-                y: (r + 0.5) * CELL_SIZE,
+                x: (c + 0.2 + Math.random() * 0.6) * CELL_SIZE,
+                y: (r + 0.2 + Math.random() * 0.6) * CELL_SIZE,
                 vx: Math.cos(angle) * speed,
                 vy: Math.sin(angle) * speed,
-                radius: 1.5 + Math.random() * 2.5,
+                radius: 2 + Math.random() * 3,
+                spin: Math.random() * Math.PI,
                 life: 1,
-                color
+                color,
+                shape,
+                gravity
             });
         }
     }
 }
 
 function drawParticles(deltaTime) {
-    ctx.save();
     for (const p of game.particles) {
+        ctx.save();
         ctx.globalAlpha = p.life;
         ctx.fillStyle = p.color;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1.5;
+        ctx.translate(p.x, p.y);
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
+        if (p.shape === 'crystal') {
+            ctx.rotate(p.spin);
+            ctx.rect(-p.radius, -p.radius, p.radius * 2, p.radius * 2);
+            ctx.fill();
+        } else {
+            ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+            if (p.shape === 'bubble') ctx.stroke();
+            else ctx.fill();
+        }
+        ctx.restore();
+
         p.x += p.vx * deltaTime;
         p.y += p.vy * deltaTime;
-        p.vy += deltaTime * 0.0002;
-        p.life -= deltaTime / 550;
+        p.vy += p.gravity * deltaTime;
+        p.spin += deltaTime * 0.006;
+        p.life -= deltaTime / 750;
     }
-    ctx.restore();
     game.particles = game.particles.filter(p => p.life > 0);
 }
 
@@ -328,6 +436,11 @@ function drawRecipeDiagram(element, recipe) {
     others.forEach((el, i) => {
         const [dx, dy] = slots[i];
         drawAtom(context, originX + dx * size, originY + dy * size, size, el);
+        if (recipe.bond) {
+            const x = originX + (0.5 + dx / 2) * size;
+            const y = originY + (0.5 + dy / 2) * size;
+            drawCovalentBond(context, x, y, dx, dy, recipe.bond, 0.5);
+        }
     });
 }
 

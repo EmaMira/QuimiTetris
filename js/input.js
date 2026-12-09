@@ -87,7 +87,7 @@ const KEY_ACTIONS = {
 
 function setupKeyboard() {
     document.addEventListener('keydown', e => {
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || isDialogOpen()) return;
 
         if (document.body.classList.contains('recipes-open')) {
             if (e.code === 'Escape') closeRecipes();
@@ -146,6 +146,16 @@ function setupButtons() {
     onClick('btnSound', toggleSound);
     onClick('btnRecipes', openRecipes);
     onClick('btnCloseRecipes', closeRecipes);
+
+    onClick('btnQuizNext', nextQuestion);
+    onClick('btnQuizSkip', finishQuiz);
+    onClick('btnReportClose', closeDialogs);
+    onClick('btnReportRestart', startGame);
+    // Esc no quiz equivale a pular
+    document.getElementById('quizDialog').addEventListener('cancel', e => {
+        e.preventDefault();
+        finishQuiz();
+    });
 
     setupHoldButton('btnLeft', ACTIONS.left);
     setupHoldButton('btnRight', ACTIONS.right);
