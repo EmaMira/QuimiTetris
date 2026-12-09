@@ -36,7 +36,7 @@
             <!-- COLUNA ESQUERDA: PLACAR E COMANDOS -->
             <div class="col-left">
                 <section class="stats" aria-label="Placar">
-                    <div class="stat stat-score"><span>Pontos</span><strong id="scoreVal">0</strong></div>
+                    <div class="stat stat-score"><span>Pontos</span><strong id="scoreVal">0</strong><small id="recordVal" hidden></small></div>
                     <div class="stat"><span>Nível</span><strong id="levelVal">1</strong></div>
                     <div class="stat"><span>Substâncias</span><strong id="substancesVal">0</strong></div>
                     <div class="stat"><span>Tempo</span><strong id="timerVal">00:00</strong></div>
@@ -71,6 +71,16 @@
                 <div class="canvas-frame">
                     <canvas id="gameCanvas"></canvas>
 
+                    <!-- Tutorial -->
+                    <div class="tutorial-box" id="tutorialBox" hidden>
+                        <small id="tutorialStep"></small>
+                        <div role="status">
+                            <p id="tutorialText"></p>
+                            <p id="tutorialHint"></p>
+                        </div>
+                        <button type="button" id="btnSkipTutorial">Pular tutorial</button>
+                    </div>
+
                     <!-- Início / pausa / fim de jogo -->
                     <div id="boardOverlay" class="board-overlay">
                         <span class="overlay-tag" id="overlayTag">Laboratório Interativo</span>
@@ -85,8 +95,10 @@
                             <div><span>Substâncias</span><strong id="finalSubstances">0</strong></div>
                             <div><span>Nível</span><strong id="finalLevel">1</strong></div>
                         </div>
+                        <p id="overlayRecord" hidden></p>
                         <button type="button" id="btnStartGame" class="btn-primary">Iniciar partida</button>
                         <button type="button" id="btnRestart" class="btn-secondary" hidden>Reiniciar partida</button>
+                        <button type="button" id="btnTutorial" class="btn-secondary" hidden>Ver tutorial</button>
                     </div>
                 </div>
             </section>
@@ -206,6 +218,7 @@
             <div class="stat"><span>Nível</span><strong id="reportLevel"></strong></div>
             <div class="stat"><span>Tempo</span><strong id="reportTime"></strong></div>
         </div>
+        <p class="report-record" id="reportRecord"></p>
         <h3>Substâncias formadas</h3>
         <ul class="report-formed" id="reportFormed"></ul>
         <div class="report-fact">
@@ -274,6 +287,7 @@
 
     <!-- A ordem importa: cada arquivo usa os anteriores. -->
     <script src="js/data.js"></script>
+    <script src="js/storage.js"></script>
     <script src="js/audio.js"></script>
     <script src="js/state.js"></script>
     <script src="js/board.js"></script>
@@ -281,6 +295,8 @@
     <script src="js/missions.js"></script>
     <script src="js/secret.js"></script>
     <script src="js/pieces.js"></script>
+    <script src="js/tutorial.js"></script>
+    <script src="js/record.js"></script>
     <script src="js/render.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/quiz.js"></script>

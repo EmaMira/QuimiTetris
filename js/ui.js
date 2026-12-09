@@ -64,6 +64,8 @@ function showOverlay(tag, title, desc, btnText, { summary = false, restart = fal
     document.getElementById('btnStartGame').textContent = btnText;
     document.getElementById('btnRestart').hidden = !restart;
     document.getElementById('overlaySummary').hidden = !summary;
+    document.getElementById('btnTutorial').hidden = !summary;
+    document.getElementById('overlayRecord').hidden = !summary || record.score === 0;
     document.getElementById('finalScore').textContent = game.score.toLocaleString('pt-BR');
     document.getElementById('finalSubstances').textContent = game.substances;
     document.getElementById('finalLevel').textContent = game.level;
@@ -113,7 +115,7 @@ function setStatusBanner(msg, isReaction = false) {
     pill.classList.toggle('reaction-active', isReaction);
     statusTimeout = setTimeout(() => {
         pill.classList.remove('reaction-active');
-        if (game.status === STATE.PLAYING) text.textContent = getMissionText();
+        if (game.status === STATE.PLAYING) text.textContent = tutorial.active ? 'Tutorial' : getMissionText();
     }, 2200);
 }
 

@@ -124,6 +124,7 @@ function drawBoard(deltaTime) {
     drawGrid();
     drawFixedAtoms();
     drawBonds();
+    drawTutorialTarget();
     drawActivePiece();
     drawParticles(deltaTime);
     drawPopups(deltaTime);

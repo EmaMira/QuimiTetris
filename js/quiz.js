@@ -187,6 +187,11 @@ function finishQuiz() {
    -------------------------------------------------------------------------- */
 
 function openReport() {
+    saveRecord();
+    document.getElementById('reportRecord').textContent = isNewRecord()
+        ? 'Novo recorde!'
+        : `Seu recorde: ${record.score.toLocaleString('pt-BR')} pontos`;
+    document.getElementById('reportRecord').classList.toggle('new', isNewRecord());
     document.getElementById('reportScore').textContent = game.score.toLocaleString('pt-BR');
     document.getElementById('reportLevel').textContent = game.level;
     document.getElementById('reportTime').textContent = formatTime();

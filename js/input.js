@@ -125,6 +125,7 @@ function setupKeyboard() {
 
 function startOrResume() {
     if (game.status === STATE.PAUSED) togglePause();
+    else if (!tutorial.done) startTutorial();
     else startGame();
 }
 
@@ -142,6 +143,8 @@ function setupButtons() {
     };
     onClick('btnStartGame', startOrResume);
     onClick('btnRestart', startGame);
+    onClick('btnTutorial', startTutorial);
+    onClick('btnSkipTutorial', startGame);
     onClick('btnPause', togglePause);
     onClick('btnSound', toggleSound);
     onClick('btnRecipes', openRecipes);
