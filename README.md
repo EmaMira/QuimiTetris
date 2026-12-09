@@ -66,7 +66,7 @@ Existe uma substância que não aparece no receituário até ser descoberta.
 ### Química
 
 - **Geometria:** o átomo central precisa tocar todos os outros.
-- **Receitas novas:** CaCl₂, MgCl₂, Na₂O e K₂O, somando 17, mais uma secreta.
+- **Receitas novas:** CaCl₂, MgCl₂, Na₂O, K₂O, SO₂ e Na₂S, somando 19, mais uma secreta.
 - **Termos corrigidos:** "Substâncias" no placar em vez de "Moléculas", e HCl como "Cloreto de Hidrogênio".
 - **Receitas mais claras:** cada uma mostra a posição dos átomos e o tipo de ligação.
 - **Ligações visíveis:** traços simples, duplos ou triplos nas covalentes; elétrons transferidos e cargas dos íons nas iônicas.
