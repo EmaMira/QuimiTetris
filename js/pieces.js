@@ -8,11 +8,11 @@ const ROTATION_KICKS = [[0, 0], [-1, 0], [1, 0], [0, -1]];
 
 function pickRandomElement(excludeNoble = false) {
     const keys = getUnlockedElements(game.level).filter(k => !excludeNoble || !ELEMENTS[k].noble);
-    const total = keys.reduce((acc, k) => acc + ELEMENTS[k].weight, 0);
+    const total = keys.reduce((acc, k) => acc + getElementWeight(k), 0);
     let r = Math.random() * total;
     for (const k of keys) {
-        if (r < ELEMENTS[k].weight) return k;
-        r -= ELEMENTS[k].weight;
+        if (r < getElementWeight(k)) return k;
+        r -= getElementWeight(k);
     }
     return 'H';
 }

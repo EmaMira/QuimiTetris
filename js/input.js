@@ -104,8 +104,8 @@ function setupKeyboard() {
 
         const inGame = game.status === STATE.PLAYING || game.status === STATE.RESOLVING;
         if (!inGame) {
-            // Enter inicia ou continua, a menos que um botão já esteja em foco
-            if (e.code === 'Enter' && !e.repeat && e.target.tagName !== 'BUTTON') startOrResume();
+            // Enter inicia ou continua, a menos que um botão ou a lista de assuntos esteja em foco
+            if (e.code === 'Enter' && !e.repeat && !e.target.closest('button, select')) startOrResume();
             return;
         }
 

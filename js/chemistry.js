@@ -8,7 +8,7 @@ const DIRECTIONS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 function findReactions(board) {
     const reactions = [];
     const used = new Set();
-    for (const recipe of RECIPES) {
+    for (const recipe of RECIPES.filter(isRecipeInMode)) {
         for (let r = 0; r < ROWS; r++) {
             for (let c = 0; c < COLS; c++) {
                 const cells = matchRecipeAt(board, recipe, r, c, used);

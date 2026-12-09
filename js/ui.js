@@ -64,9 +64,10 @@ function showOverlay(tag, title, desc, btnText, { summary = false, restart = fal
     document.getElementById('btnStartGame').textContent = btnText;
     document.getElementById('btnRestart').hidden = !restart;
     document.getElementById('overlaySummary').hidden = !summary;
-    document.getElementById('btnTutorial').hidden = !summary;
+    document.getElementById('btnTutorial').hidden = !isBetweenGames();
+    document.getElementById('modeField').hidden = !isBetweenGames();
     document.getElementById('btnAlbum').hidden = Boolean(mission); // só fora do aviso de nível
-    document.getElementById('overlayRecord').hidden = !summary || record.score === 0;
+    renderRecord();
     document.getElementById('finalScore').textContent = game.score.toLocaleString('pt-BR');
     document.getElementById('finalSubstances').textContent = game.substances;
     document.getElementById('finalLevel').textContent = game.level;
@@ -74,6 +75,11 @@ function showOverlay(tag, title, desc, btnText, { summary = false, restart = fal
     document.getElementById('overlayMission').hidden = !mission;
     document.getElementById('overlayMission').textContent = mission;
     document.getElementById('boardOverlay').classList.remove('hidden');
+}
+
+// Antes da primeira partida ou depois do fim de jogo
+function isBetweenGames() {
+    return game.status === STATE.START || game.status === STATE.GAMEOVER;
 }
 
 function showNewElements(elements) {
