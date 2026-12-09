@@ -96,6 +96,7 @@ function updateUnlocked() {
     for (const recipe of RECIPES) {
         const card = document.getElementById(`recipe-${recipe.id}`);
         card.classList.toggle('locked', !isRecipeUnlocked(recipe, game.level));
+        card.hidden = !isRecipeVisible(recipe);
     }
 }
 

@@ -125,6 +125,68 @@
         <section class="elements-legend" id="elementsLegend" aria-label="Elementos químicos"><!-- Preenchido via JS --></section>
     </div>
 
+    <!-- SURPRESA DA RECEITA SECRETA -->
+    <svg class="fart-scene" id="fartScene" viewBox="0 0 360 270" aria-hidden="true">
+        <!-- Cientista de lado, inclinado para a frente, com o rosto virado para o jogador -->
+        <g class="scientist">
+            <!-- Pernas e sapatos -->
+            <path class="shoe" d="M272 262c-2-14 4-22 14-22h16c4 8 10 10 22 12 10 2 12 6 11 10z"/>
+            <path class="pants" d="M258 178h46l-2 66h-28z"/>
+            <path class="shoe" d="M214 262c-2-14 4-22 14-22h16c4 8 10 10 22 12 10 2 12 6 11 10z"/>
+            <path class="pants" d="M270 132c-40-12-74 8-74 40 0 20 10 30 20 36l2 36h32l8-34c20-4 34-18 38-34z"/>
+            <!-- Remendo na calça -->
+            <path class="patch" d="M206 168l23-5 5 22-23 5z"/>
+            <path class="thin" d="M213 162l1 7M226 184l1 7M202 176l7-1M231 172l7-1"/>
+            <!-- Jaleco -->
+            <path class="coat" d="M246 144c6-32 26-48 54-48 30 0 42 24 40 60l-5 52c-22 6-46 2-62-12z"/>
+            <path class="thin" d="M312 112l-6 92"/>
+            <path class="thin" d="M286 160l18 3-2 20-18-4z"/>
+            <path class="coat tail" d="M264 122c-30 2-58 18-76 52l18 2 4 18 18-16 12 14c8-12 22-18 38-16z"/>
+            <!-- Cabeça -->
+            <g class="head">
+                <path class="hair" d="M264 58l-22-10 4 16-18 2 13 12-14 12 19 3-3 17 23-10zM330 58l20-10-3 16 14 2-11 12 12 12-17 3 2 17-19-10z"/>
+                <path class="skin" d="M297 26c24 0 38 18 38 44s-14 42-38 42-38-16-38-42 14-44 38-44z"/>
+                <path class="thin" d="M297 26c-4-9 4-12 8-8M291 27c-8-6-12-2-12 2"/>
+                <ellipse class="blush" cx="271" cy="89" rx="8" ry="5"/>
+                <ellipse class="blush" cx="323" cy="89" rx="8" ry="5"/>
+                <path class="strap" d="M260 63h74"/>
+                <circle class="goggle" cx="281" cy="63" r="16"/>
+                <circle class="goggle" cx="313" cy="63" r="16"/>
+                <g class="eyes-shut">
+                    <path class="thin" d="M274 57l12 6-12 6M320 57l-12 6 12 6"/>
+                    <path class="grin" d="M284 100q13-7 26 0l-3 6h-20z"/>
+                    <path class="sweat" d="M252 34c-8 11-5 16 0 16s8-5 0-16z"/>
+                </g>
+                <g class="eyes-wide">
+                    <circle class="dot" cx="277" cy="64" r="5.500"/>
+                    <circle class="dot" cx="309" cy="64" r="5.500"/>
+                    <ellipse class="dot" cx="297" cy="102" rx="5" ry="6"/>
+                </g>
+                <path class="hair" d="M297 88c-8-4-22 0-27 11 10-2 20 2 27-3 7 5 17 1 27 3-5-11-19-15-27-11z"/>
+                <ellipse class="nose" cx="297" cy="82" rx="8" ry="7"/>
+            </g>
+            <!-- Braço segurando um frasco -->
+            <path class="liquid" d="M324 176h22l10 24q2 6-4 6h-34q-6 0-4-6z"/>
+            <path class="thin" d="M326 158h18M329 158v18M341 158v18"/>
+            <path class="coat" d="M296 134c10 22 18 34 30 46l14-14c-12-12-16-24-20-38z"/>
+            <circle class="skin" cx="333" cy="172" r="10"/>
+        </g>
+
+        <!-- Nuvens: ficam no lugar depois da decolagem -->
+        <g class="puff"><g transform="translate(-98 50)"><path class="cloud" d="M232 172a24 24 0 0 1-3-46 30 30 0 0 1 56-7 26 26 0 0 1 8 53z"/><path class="swirl" d="M248 148c0-12 20-12 20 0s-13 10-11 2"/></g></g>
+        <g class="puff"><g transform="translate(-78 -8)"><path class="cloud" d="M150 206a22 22 0 0 1-3-43 28 28 0 0 1 52-6 24 24 0 0 1 6 49z"/><path class="swirl" d="M164 184c0-11 18-11 18 0s-12 9-10 2"/></g></g>
+        <g class="puff"><g transform="translate(-58 20)"><path class="cloud" d="M90 152a18 18 0 0 1-2-35 23 23 0 0 1 43-5 20 20 0 0 1 4 40z"/><path class="swirl" d="M102 134c0-9 15-9 15 0s-10 8-8 2"/></g></g>
+
+        <!-- Explosão com a onomatopeia -->
+        <g class="boom">
+            <path class="burst" d="M104 4l12 21 24-15 2 24 33-9-13 24 33 5-25 18 20 18-31 2 8 24-29-12-9 25-19-21-19 21-9-25-29 12 8-24-31-2 20-18-25-18 33-5-13-24 33 9 2-24 24 15z"/>
+            <text x="106" y="74" text-anchor="middle">PUUUM!</text>
+        </g>
+
+        <!-- Sapato que sobra -->
+        <g class="lost-shoe"><path class="shoe" d="M220 262c-2-22 4-34 16-34h18c2 12 8 14 22 16 14 2 18 10 16 18z"/><path class="thin" d="M246 236h10M250 243h10"/></g>
+    </svg>
+
     <!-- QUIZ DA ÚLTIMA CHANCE -->
     <dialog class="dialog" id="quizDialog" aria-labelledby="quizQuestion">
         <p class="dialog-tag" id="quizStep"></p>
@@ -217,6 +279,7 @@
     <script src="js/board.js"></script>
     <script src="js/chemistry.js"></script>
     <script src="js/missions.js"></script>
+    <script src="js/secret.js"></script>
     <script src="js/pieces.js"></script>
     <script src="js/render.js"></script>
     <script src="js/ui.js"></script>

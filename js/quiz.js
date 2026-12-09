@@ -64,7 +64,7 @@ function shuffle(list) {
 }
 
 function askFormula(recipe) {
-    const others = shuffle(RECIPES.filter(({ id }) => id !== recipe.id)).slice(0, 2);
+    const others = shuffle(RECIPES.filter(other => other.id !== recipe.id && isRecipeVisible(other))).slice(0, 2);
     return {
         text: `Qual é a fórmula desta substância: ${recipe.name.toLowerCase()}?`,
         options: [recipe, ...others].map(({ formula }) => formula),
@@ -98,7 +98,7 @@ function buildQuiz() {
     const unlocked = getUnlockedElements(game.level);
     const concepts = CONCEPT_QUESTIONS.filter(({ needs }) => needs.every(el => unlocked.includes(el)));
     const formed = RECIPES.filter(({ id }) => game.formed[id]);
-    const others = RECIPES.filter(recipe => !game.formed[recipe.id] && isRecipeUnlocked(recipe, game.level));
+    const others = RECIPES.filter(recipe => !game.formed[recipe.id] && isRecipeVisible(recipe) && isRecipeUnlocked(recipe, game.level));
     const recipes = [...shuffle(formed), ...shuffle(others)];
     const askers = shuffle([askFormula, askBond, askAtomCount]);
 
@@ -197,7 +197,7 @@ function openReport() {
     `).join('') || '<li>Nenhuma desta vez.</li>';
     for (const recipe of formed) drawRecipeDiagram(document.getElementById(`report-${recipe.id}`), recipe);
 
-    const { name, fact } = shuffle(formed.length ? formed : RECIPES)[0];
+    const { name, fact } = shuffle(formed.length ? formed : RECIPES.filter(isRecipeVisible))[0];
     document.getElementById('reportFactTitle').textContent = `Você sabia? ${name}`;
     document.getElementById('reportFact').textContent = fact;
     document.getElementById('reportDialog').showModal();

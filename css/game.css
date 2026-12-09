@@ -709,3 +709,171 @@ kbd {
     border-radius: 14px;
     background: var(--pill-bg);
 }
+
+/* ==========================================================================
+   SURPRESA DA RECEITA SECRETA
+   Roteiro: sobe (até 0,4s), faz força (até 0,9s), solta tremendo (até 1,9s),
+   decola (até 2,5s) e deixa as nuvens e um sapato para trás.
+   ========================================================================== */
+.fart-scene {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    z-index: 15; /* atrás dos botões de toque */
+    width: min(380px, 62vw);
+    visibility: hidden;
+    pointer-events: none;
+    overflow: visible;
+    fill: none;
+    stroke: #33231d;
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.fart-scene .skin { fill: #f6c19c; }
+.fart-scene .coat { fill: #ffffff; }
+.fart-scene .hair { fill: #e8edf4; }
+.fart-scene .pants { fill: #4a5a86; }
+.fart-scene .shoe { fill: #7c4a32; }
+.fart-scene .nose { fill: #ef9a86; stroke-width: 3.5; }
+.fart-scene .grin { fill: #ffffff; stroke-width: 3.5; }
+.fart-scene .goggle { fill: #a9e3ee; }
+.fart-scene .dot { fill: #33231d; stroke: none; }
+.fart-scene .strap { stroke-width: 8; }
+.fart-scene .thin { stroke-width: 3.5; }
+.fart-scene .patch { fill: #f2a03d; stroke-width: 3; }
+.fart-scene .blush { fill: #f0808a; opacity: 0.65; stroke: none; }
+.fart-scene .sweat { fill: #7cc9f5; stroke: #22689b; stroke-width: 3; }
+.fart-scene .liquid { fill: #b9d24a; }
+.fart-scene .cloud { fill: #b9d24a; stroke: #5d7416; }
+.fart-scene .swirl { stroke: #5d7416; }
+.fart-scene .burst { fill: #ffd43b; }
+
+.fart-scene text {
+    font: 900 36px var(--font-main);
+    fill: #ffffff;
+    stroke: #c0392b;
+    stroke-width: 9;
+    paint-order: stroke;
+}
+
+.fart-scene g {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.fart-scene .scientist { transform-origin: center bottom; }
+.fart-scene .head { transform-origin: center bottom; }
+.fart-scene .tail {
+    transform-box: fill-box;
+    transform-origin: 90% 10%;
+}
+.fart-scene .puff,
+.fart-scene .boom,
+.fart-scene .lost-shoe,
+.fart-scene .eyes-wide { opacity: 0; }
+
+.fart-scene.active {
+    visibility: visible;
+    animation: fart-scene 4s linear both; /* dura a cena toda; secret.js espera o fim dela */
+}
+
+.active .scientist { animation: fart-scientist 4s linear both; }
+.active .head { animation: fart-head 0.12s linear 0.95s 8 alternate; }
+.active .tail { animation: fart-tail 0.14s ease-in-out 0.95s 8 alternate; }
+.active .eyes-shut { animation: fart-shut 4s step-end both; }
+.active .eyes-wide { animation: fart-wide 4s step-end both; }
+.active .puff { animation: fart-puff 2.6s ease-out 0.95s both; }
+.active .puff:nth-of-type(3) { animation-delay: 1.15s; }
+.active .puff:nth-of-type(4) { animation-delay: 1.4s; }
+.active .boom { animation: fart-boom 1.5s ease-out 0.95s both; }
+.active .lost-shoe { animation: fart-shoe 1.5s linear 2.5s forwards; }
+
+@keyframes fart-scene {
+    from { opacity: 1; }
+    to { opacity: 1; }
+}
+
+@keyframes fart-scientist {
+    0% { transform: translateY(115%); }
+    8% { transform: translateY(-5%); }
+    11% { transform: none; }
+    /* Faz força */
+    16% { transform: scale(1.08, 0.9); }
+    18%, 21% { transform: scale(1.1, 0.86) translateX(-2px); }
+    19.5%, 22.5% { transform: scale(1.1, 0.86) translateX(2px); }
+    /* Solta */
+    25% { transform: translateY(-12px) scale(0.94, 1.08); }
+    28%, 33%, 38%, 43% { transform: translate(-4px, -2px) rotate(-3deg); }
+    30.5%, 35.5%, 40.5% { transform: translate(4px, 0) rotate(3deg); }
+    /* Decola */
+    48% { transform: translateY(8px) scale(1.12, 0.82); }
+    52% { transform: translateY(-60px) scale(0.86, 1.18); }
+    62% { transform: translateY(-900px) rotate(25deg) scale(0.9, 1.1); opacity: 1; }
+    63%, 100% { transform: translateY(-900px); opacity: 0; }
+}
+
+@keyframes fart-head {
+    from { transform: rotate(-5deg); }
+    to { transform: rotate(5deg); }
+}
+
+/* O vento levanta a barra do jaleco */
+@keyframes fart-tail {
+    from { transform: rotate(18deg); }
+    to { transform: rotate(48deg); }
+}
+
+@keyframes fart-shut {
+    0% { opacity: 1; }
+    24%, 100% { opacity: 0; }
+}
+
+@keyframes fart-wide {
+    0% { opacity: 0; }
+    24%, 100% { opacity: 1; }
+}
+
+@keyframes fart-puff {
+    0% { opacity: 0; transform: translate(30px, -10px) scale(0.1); }
+    20% { opacity: 1; transform: scale(1.12); }
+    35% { opacity: 1; transform: scale(0.98); }
+    75% { opacity: 1; transform: translate(-6px, -8px) scale(1.06) rotate(-5deg); }
+    100% { opacity: 0; transform: translate(-12px, -22px) scale(1.2) rotate(5deg); }
+}
+
+@keyframes fart-boom {
+    0% { opacity: 0; transform: scale(0.1) rotate(25deg); }
+    15% { opacity: 1; transform: scale(1.2) rotate(-12deg); }
+    28%, 55% { transform: scale(1) rotate(-5deg); }
+    42%, 70% { transform: scale(1.06) rotate(-9deg); }
+    85% { opacity: 1; transform: scale(1) rotate(-7deg); }
+    100% { opacity: 0; transform: scale(0.8) rotate(-7deg); }
+}
+
+@keyframes fart-shoe {
+    0% { opacity: 1; transform: translateY(-500px) rotate(-300deg); animation-timing-function: ease-in; }
+    30% { transform: none; animation-timing-function: ease-out; }
+    42% { transform: translateY(-34px) rotate(14deg); animation-timing-function: ease-in; }
+    54% { transform: none; }
+    85% { opacity: 1; }
+    100% { opacity: 0; transform: none; }
+}
+
+/* Sem movimento: a cena apenas aparece e some */
+@media (prefers-reduced-motion: reduce) {
+    .fart-scene.active { animation-name: fart-fade; }
+    .fart-scene.active g,
+    .fart-scene.active .tail { animation: none; }
+    .fart-scene.active .puff,
+    .fart-scene.active .boom { opacity: 1; }
+    .fart-scene.active .eyes-wide { opacity: 1; }
+    .fart-scene.active .eyes-shut,
+    .fart-scene.active .lost-shoe { opacity: 0; }
+}
+
+@keyframes fart-fade {
+    0%, 100% { opacity: 0; }
+    14%, 86% { opacity: 1; }
+}

@@ -23,6 +23,7 @@ setupKeyboard();
 setupButtons();
 setupTouch();
 setupAutoPause();
+setupSecret();
 setLevel(1);
 updateHUD();
 updateMission();

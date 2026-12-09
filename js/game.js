@@ -121,10 +121,13 @@ function scoreReactions(reactions, combo) {
     game.substances += reactions.length;
     countSubstances(reactions.map(({ recipe }) => recipe));
 
+    const hasSecret = reactions.some(({ recipe }) => recipe.secret);
+    const isDiscovery = hasSecret && celebrateSecret();
     sound.reaction(combo);
     highlightRecipes(reactions.map(({ recipe }) => recipe.id));
     const names = reactions.map(({ recipe }) => recipe.name).join(' + ');
-    setStatusBanner(combo > 1 ? `Cadeia x${combo}: ${names}` : names, true);
+    if (isDiscovery) setStatusBanner('Receita secreta descoberta!', true);
+    else setStatusBanner(combo > 1 ? `Cadeia x${combo}: ${names}` : names, true);
 }
 
 function scoreNobleGases(cells, combo) {
