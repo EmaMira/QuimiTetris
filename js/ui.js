@@ -65,6 +65,7 @@ function showOverlay(tag, title, desc, btnText, { summary = false, restart = fal
     document.getElementById('btnRestart').hidden = !restart;
     document.getElementById('overlaySummary').hidden = !summary;
     document.getElementById('btnTutorial').hidden = !summary;
+    document.getElementById('btnAlbum').hidden = Boolean(mission); // só fora do aviso de nível
     document.getElementById('overlayRecord').hidden = !summary || record.score === 0;
     document.getElementById('finalScore').textContent = game.score.toLocaleString('pt-BR');
     document.getElementById('finalSubstances').textContent = game.substances;
