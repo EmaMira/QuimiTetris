@@ -5,7 +5,8 @@ function startGame() {
     sound.init();
     saveRecord(); // da partida anterior, se foi interrompida
     if (tutorial.active) closeTutorial();
-    scoreToBeat = record.score;
+    game.mode = selectedMode;
+    scoreToBeat = getRecord().score;
     resetGameState();
     releaseAllInputs();
     renderNextPiecePreview();

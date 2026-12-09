@@ -108,8 +108,8 @@ function drawAtom(context, px, py, cellSize, el, style = 'normal') {
     context.restore();
 }
 
-// Pares de átomos que fazem parte de alguma receita (ex.: 'C,H')
-const BONDS = new Set(RECIPES.flatMap(({ center, req }) =>
+// Pares de átomos que fazem parte de alguma receita do assunto (ex.: 'C,H')
+const getBonds = () => new Set(RECIPES.filter(isRecipeInMode).flatMap(({ center, req }) =>
     Object.keys(req)
         .filter(el => el !== center || req[el] > 1)
         .flatMap(el => [`${center},${el}`, `${el},${center}`])
@@ -118,6 +118,8 @@ const BONDS = new Set(RECIPES.flatMap(({ center, req }) =>
 /* --------------------------------------------------------------------------
    TABULEIRO
    -------------------------------------------------------------------------- */
+
+let bonds = new Set(); // atualizado a cada quadro
 
 function drawBoard(deltaTime) {
     ctx.clearRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
@@ -174,6 +176,7 @@ function drawFixedAtoms() {
 
 // Traços entre vizinhos que podem se ligar
 function drawBonds() {
+    bonds = getBonds();
     const isFalling = performance.now() - game.fallStart < FALL_MS;
     ctx.save();
     ctx.lineCap = 'round';
@@ -276,7 +279,7 @@ function drawIonCharge({ r, c }) {
 function hasBond(r1, c1, r2, c2) {
     const a = game.board[r1][c1];
     const b = game.board[r2] && game.board[r2][c2];
-    return Boolean(a && b) && BONDS.has(`${a},${b}`);
+    return Boolean(a && b) && bonds.has(`${a},${b}`);
 }
 
 function drawBond(r1, c1, r2, c2, half) {

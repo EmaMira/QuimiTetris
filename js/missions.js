@@ -72,24 +72,25 @@ const EXTRA_MISSIONS = [
 ];
 
 function getUnlockedElements(level) {
-    return LEVELS.slice(0, level).flatMap(({ elements, secretElements = [] }) => [...elements, ...secretElements]);
+    return getMode().levels.slice(0, level).flatMap(({ elements, secretElements = [] }) => [...elements, ...secretElements]);
 }
 
 function isRecipeUnlocked(recipe, level) {
     const unlocked = getUnlockedElements(level);
-    return Object.keys(recipe.req).every(el => unlocked.includes(el));
+    return isRecipeInMode(recipe) && Object.keys(recipe.req).every(el => unlocked.includes(el));
 }
 
 function setLevel(level) {
     const previousText = game.mission && game.mission.text;
     game.level = level;
     game.dropInterval = Math.max(DROP_INTERVAL_MIN, DROP_INTERVAL_START - (level - 1) * DROP_INTERVAL_STEP);
-    game.mission = level <= LEVELS.length ? LEVELS[level - 1].mission : pickExtraMission(previousText);
+    const { levels } = getMode();
+    game.mission = level <= levels.length ? levels[level - 1].mission : pickExtraMission(previousText);
     game.missionProgress = 0;
 }
 
 function pickExtraMission(previousText) {
-    const options = EXTRA_MISSIONS.filter(({ text }) => text !== previousText);
+    const options = getMode().extraMissions.filter(({ text }) => text !== previousText);
     return options[Math.floor(Math.random() * options.length)];
 }
 
@@ -129,7 +130,7 @@ function completeMission() {
 
 // Nos níveis com novidade, pausa para apresentá-la
 function announceLevel() {
-    const info = LEVELS[game.level - 1];
+    const info = getMode().levels[game.level - 1];
     if (!info) return;
     resumeOnClose = false; // se a gaveta estiver aberta, fechá-la não pula o aviso
     releaseAllInputs();

@@ -47,6 +47,19 @@ Na primeira partida, um tutorial de três passos ensina a montar a água. Dá pa
 | 8 | | Formar 4 moléculas com 3 ou mais átomos |
 | 9 em diante | | Missões sorteadas |
 
+### Assuntos
+
+Na tela inicial ou no fim de jogo, dá para escolher um assunto. Cada um tem seus próprios níveis, missões e recorde, e o quiz acompanha o tema.
+
+| Assunto | O que muda | Link direto |
+|---|---|---|
+| Completo | O jogo inteiro, com os níveis acima | `index.html` |
+| Ligações covalentes | Só não-metais | `index.html?modo=covalentes` |
+| Ligações iônicas | Só compostos iônicos reagem | `index.html?modo=ionicas` |
+| Gases nobres | Hélio e neônio desde o início | `index.html?modo=nobres` |
+
+O link direto abre o jogo com o assunto já escolhido, útil para o professor enviar à turma.
+
 ### Receita secreta
 
 Existe uma substância que não aparece no receituário até ser descoberta.
@@ -78,6 +91,7 @@ Existe uma substância que não aparece no receituário até ser descoberta.
 - **Tutorial:** três passos jogáveis na primeira partida, com explicação a cada erro.
 - **Recorde:** melhor pontuação e maior nível salvos no navegador, com aviso de "Novo recorde!".
 - **Álbum de substâncias:** coleção salva no navegador, com tipo de ligação, estado físico, uso no dia a dia e curiosidade.
+- **Assuntos:** completo, ligações covalentes, ligações iônicas ou gases nobres.
 - **Missões:** 8 níveis com objetivos próprios e, depois, missões sorteadas sem fim.
 - **Progressão:** os elementos são liberados aos poucos, com uma explicação curta a cada novidade.
 - **Receita secreta:** uma substância escondida, com uma surpresa para quem a descobrir.
@@ -114,7 +128,7 @@ Existe uma substância que não aparece no receituário até ser descoberta.
 
 ### Código
 
-- O arquivo único de 1.721 linhas foi dividido em 18 arquivos JavaScript e 3 de CSS.
+- O arquivo único de 1.721 linhas foi dividido em 19 arquivos JavaScript e 3 de CSS.
 
 ## Organização do código
 
@@ -125,6 +139,7 @@ O jogo usa HTML, CSS e JavaScript puros.
 | `index.html` | Estrutura da página |
 | `js/data.js` | Elementos, receitas e curiosidades |
 | `js/missions.js` | Níveis e missões |
+| `js/modes.js` | Assuntos |
 | `js/quiz.js` | Perguntas, quiz e relatório final |
 | `js/state.js` | Configurações (velocidade, chances, pontos) e estado da partida |
 | `js/board.js` | Colisão, gravidade e linhas |

@@ -37,6 +37,7 @@ const STATE = {
 
 const game = {
     status: STATE.START,
+    mode: 'completo', // assunto da partida (ver modes.js)
     runId: 0, // muda a cada partida; permite cancelar reações da partida anterior
     board: createEmptyBoard(),
     activePiece: null,

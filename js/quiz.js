@@ -8,42 +8,49 @@ const QUIZ_PASS = 2; // acertos necessários para ganhar a chance extra
 const CONCEPT_QUESTIONS = [
     {
         needs: ['H', 'O'],
+        topic: 'covalent',
         text: 'Na molécula de água, qual átomo fica no centro?',
         options: ['Oxigênio', 'Hidrogênio', 'Os dois hidrogênios'],
         why: 'O oxigênio faz duas ligações, uma com cada hidrogênio.'
     },
     {
         needs: ['O'],
+        topic: 'covalent',
         text: 'Que ligação une os dois átomos do gás oxigênio (O₂)?',
         options: ['Dupla', 'Simples', 'Tripla'],
         why: 'Cada oxigênio compartilha dois elétrons: O=O.'
     },
     {
         needs: ['C'],
+        topic: 'covalent',
         text: 'Quantas ligações o carbono costuma fazer?',
         options: ['Quatro', 'Duas', 'Uma'],
         why: 'O carbono tem 4 elétrons de valência e precisa de mais 4 para completar a camada.'
     },
     {
         needs: ['Na', 'Cl'],
+        topic: 'ionic',
         text: 'O que acontece com o sódio ao formar o NaCl?',
         options: ['Perde um elétron e vira Na⁺', 'Ganha um elétron e vira Na⁻', 'Compartilha um elétron'],
         why: 'O sódio cede seu elétron de valência ao cloro.'
     },
     {
         needs: ['N'],
+        topic: 'covalent',
         text: 'Que ligação une os dois átomos do gás nitrogênio (N₂)?',
         options: ['Tripla', 'Simples', 'Dupla'],
         why: 'Cada nitrogênio compartilha três elétrons: N≡N.'
     },
     {
         needs: ['Ca', 'Cl'],
+        topic: 'ionic',
         text: 'Por que o CaCl₂ tem dois cloros para cada cálcio?',
         options: ['O cálcio cede dois elétrons, um para cada cloro', 'Cada cloro cede dois elétrons', 'O cálcio é um não-metal'],
         why: 'O cálcio forma Ca²⁺, e cada cloro recebe um elétron e vira Cl⁻.'
     },
     {
         needs: ['He', 'Ne'],
+        topic: 'noble',
         text: 'Por que o hélio e o neônio não se ligam a outros átomos?',
         options: ['A camada de valência já está completa', 'Eles são metais', 'Eles não têm elétrons'],
         why: 'Com a camada completa, os gases nobres já são estáveis.'
@@ -96,10 +103,15 @@ function askAtomCount(recipe) {
 // Uma pergunta conceitual e as demais sobre as substâncias que o jogador formou
 function buildQuiz() {
     const unlocked = getUnlockedElements(game.level);
-    const concepts = CONCEPT_QUESTIONS.filter(({ needs }) => needs.every(el => unlocked.includes(el)));
+    const { topic: modeTopic } = getMode();
+    const concepts = CONCEPT_QUESTIONS.filter(({ needs, topic }) =>
+        needs.every(el => unlocked.includes(el)) && (!modeTopic || topic === modeTopic)
+    );
     const formed = RECIPES.filter(({ id }) => game.formed[id]);
-    const others = RECIPES.filter(recipe => !game.formed[recipe.id] && isRecipeVisible(recipe) && isRecipeUnlocked(recipe, game.level));
-    const recipes = [...shuffle(formed), ...shuffle(others)];
+    const others = RECIPES.filter(recipe => !game.formed[recipe.id] && isRecipeVisible(recipe) && isRecipeInMode(recipe));
+    const unlockedOthers = others.filter(recipe => isRecipeUnlocked(recipe, game.level));
+    const lockedOthers = others.filter(recipe => !isRecipeUnlocked(recipe, game.level)); // só se faltarem as outras
+    const recipes = [...shuffle(formed), ...shuffle(unlockedOthers), ...shuffle(lockedOthers)];
     const askers = shuffle([askFormula, askBond, askAtomCount]);
 
     const questions = [shuffle(concepts)[0]];
@@ -192,7 +204,7 @@ function openReport() {
     saveRecord();
     document.getElementById('reportRecord').textContent = isNewRecord()
         ? 'Novo recorde!'
-        : `Seu recorde: ${record.score.toLocaleString('pt-BR')} pontos`;
+        : `Seu recorde: ${getRecord().score.toLocaleString('pt-BR')} pontos`;
     document.getElementById('reportRecord').classList.toggle('new', isNewRecord());
     document.getElementById('reportScore').textContent = game.score.toLocaleString('pt-BR');
     document.getElementById('reportLevel').textContent = game.level;

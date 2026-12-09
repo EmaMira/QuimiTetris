@@ -48,8 +48,8 @@ function startTutorial() {
     closeDialogs();
     sound.init();
     saveRecord();
+    tutorial.active = true; // antes do resto, pois define o assunto
     resetGameState();
-    tutorial.active = true;
     tutorial.step = 0;
     game.dropInterval = Infinity; // a peça espera o jogador
     releaseAllInputs();
@@ -106,13 +106,12 @@ async function finishTutorialStep() {
 }
 
 function completeTutorial() {
-    resetGameState();
     closeTutorial();
+    resetGameState();
     game.activePiece = null;
     game.status = STATE.START;
-    renderNextPiecePreview();
+    previewMode();
     updateHUD();
-    updateMission();
     sound.levelUp();
     setStatusBanner('Pronto para sintetizar');
     showOverlay(

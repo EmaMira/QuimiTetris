@@ -95,11 +95,14 @@
                             <div><span>Substâncias</span><strong id="finalSubstances">0</strong></div>
                             <div><span>Nível</span><strong id="finalLevel">1</strong></div>
                         </div>
+                        <label class="mode-field" id="modeField">Assunto <select id="modeSelect"></select></label>
                         <p id="overlayRecord" hidden></p>
                         <button type="button" id="btnStartGame" class="btn-primary">Iniciar partida</button>
                         <button type="button" id="btnRestart" class="btn-secondary" hidden>Reiniciar partida</button>
-                        <button type="button" id="btnTutorial" class="btn-secondary" hidden>Ver tutorial</button>
-                        <button type="button" id="btnAlbum" class="btn-secondary"></button>
+                        <div class="overlay-links">
+                            <button type="button" id="btnTutorial" class="btn-secondary" hidden>Ver tutorial</button>
+                            <button type="button" id="btnAlbum" class="btn-secondary"></button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -325,6 +328,7 @@
     <script src="js/board.js"></script>
     <script src="js/chemistry.js"></script>
     <script src="js/missions.js"></script>
+    <script src="js/modes.js"></script>
     <script src="js/secret.js"></script>
     <script src="js/album.js"></script>
     <script src="js/pieces.js"></script>
