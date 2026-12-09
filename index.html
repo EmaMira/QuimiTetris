@@ -46,7 +46,7 @@
 
                 <div class="tools">
                     <button type="button" class="btn-tool" id="btnPause" aria-label="Pausar"><svg class="icon"><use href="#i-pause" id="pauseIcon"/></svg></button>
-                    <button type="button" class="btn-tool" id="btnSound" aria-label="Alternar som"><svg class="icon"><use href="#i-sound" id="soundIcon"/></svg></button>
+                    <button type="button" class="btn-tool" id="btnSound" aria-label="Som"><svg class="icon"><use href="#i-sound" id="soundIcon"/></svg></button>
                     <button type="button" class="btn-tool btn-recipes" id="btnRecipes"><svg class="icon"><use href="#i-list"/></svg>Receitas</button>
                 </div>
 
@@ -266,6 +266,21 @@
         <button type="button" class="btn-dialog-link" id="btnAlbumClose">Fechar</button>
     </dialog>
 
+    <!-- SOM -->
+    <dialog class="dialog" id="soundDialog" aria-labelledby="soundTitle">
+        <h2 id="soundTitle" tabindex="-1" autofocus>Som</h2>
+        <div class="volume">
+            <label for="musicVolume">Música</label><output id="musicValue" for="musicVolume"></output>
+            <input type="range" id="musicVolume" min="0" max="100" step="5">
+        </div>
+        <div class="volume">
+            <label for="effectsVolume">Efeitos</label><output id="effectsValue" for="effectsVolume"></output>
+            <input type="range" id="effectsVolume" min="0" max="100" step="5">
+        </div>
+        <label class="mute"><input type="checkbox" id="soundMute"> Silenciar tudo</label>
+        <button type="button" class="btn-dialog" id="btnSoundClose">Fechar</button>
+    </dialog>
+
     <!-- RODAPÉ INSTITUCIONAL UNIFAP -->
     <footer class="unifap-footer">
         <div class="unifap-brand">
@@ -339,6 +354,7 @@
     <script src="js/render.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/quiz.js"></script>
+    <script src="js/music.js"></script>
     <script src="js/menus.js"></script>
     <script src="js/game.js"></script>
     <script src="js/input.js"></script>

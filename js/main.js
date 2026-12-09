@@ -14,6 +14,7 @@ function gameLoop(timestamp) {
         updatePiece(deltaTime, held.down);
     }
 
+    music.update();
     drawBoard(deltaTime);
     requestAnimationFrame(gameLoop);
 }
@@ -28,6 +29,7 @@ setupModes();
 setupRecord();
 renderAlbumCount();
 setupMenus();
+setupSoundPanel();
 openStartMenu();
 renderStaticDrawings();
 document.fonts.ready.then(renderStaticDrawings); // redesenha com as fontes carregadas

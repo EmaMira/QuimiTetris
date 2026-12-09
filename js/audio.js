@@ -5,15 +5,45 @@
 // ============================================================================
 class SoundManager {
     constructor() {
-        this.enabled = true;
+        const saved = this.loadSettings();
+        this.enabled = saved.enabled !== false;
+        this.volumes = { music: saved.music ?? 50, effects: saved.effects ?? 80 }; // de 0 a 100
         this.ctx = null;
+        this.outputs = null; // um controle de volume por canal
+    }
+    loadSettings() {
+        try {
+            return JSON.parse(readStorage('sound')) || {};
+        } catch {
+            return {};
+        }
     }
     init() {
         if (!this.ctx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) this.ctx = new AudioCtx();
+            if (AudioCtx) {
+                this.ctx = new AudioCtx();
+                this.outputs = { music: this.ctx.createGain(), effects: this.ctx.createGain() };
+                for (const output of Object.values(this.outputs)) {
+                    output.gain.value = 0;
+                    output.connect(this.ctx.destination);
+                }
+                this.applyVolumes();
+            }
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    }
+    applyVolumes() {
+        if (!this.ctx) return;
+        for (const [name, output] of Object.entries(this.outputs)) {
+            const maxGain = name === 'music' ? 0.9 : 1.5; // a soma dos dois não distorce
+            const isSilent = !this.enabled || (name === 'music' && !music.isPlaying);
+            // Ao quadrado, pois o ouvido percebe melhor assim a metade do volume
+            const target = isSilent ? 0 : maxGain * (this.volumes[name] / 100) ** 2;
+            const fade = name === 'music' ? 0.08 : 0.005;
+            output.gain.cancelScheduledValues(this.ctx.currentTime);
+            output.gain.setTargetAtTime(target, this.ctx.currentTime, fade);
+        }
     }
     beep(freq, type, dur, vol = 0.1, delay = 0) {
         if (!this.enabled) return;
@@ -27,7 +57,7 @@ class SoundManager {
         gain.gain.setValueAtTime(vol, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
         osc.connect(gain);
-        gain.connect(this.ctx.destination);
+        gain.connect(this.outputs.effects);
         osc.start(t);
         osc.stop(t + dur);
     }
@@ -73,7 +103,7 @@ class SoundManager {
         gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
 
         flutter.connect(flutterDepth).connect(osc.frequency);
-        osc.connect(filter).connect(gain).connect(this.ctx.destination);
+        osc.connect(filter).connect(gain).connect(this.outputs.effects);
         for (const node of [osc, flutter]) {
             node.start(t);
             node.stop(t + duration);

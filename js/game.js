@@ -161,7 +161,7 @@ function spawnNextPiece() {
 // Devolve o controle ao jogador, ou pausa se ele não estiver vendo o tabuleiro
 function resumePlaying() {
     game.status = STATE.PLAYING;
-    if (document.hidden || document.body.classList.contains('recipes-open')) togglePause();
+    if (document.hidden || document.body.classList.contains('recipes-open') || isDialogOpen()) togglePause();
 }
 
 // Tabuleiro cheio: perde uma chance e limpa a metade de cima

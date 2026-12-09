@@ -39,7 +39,7 @@ function getOpenMenu() {
 }
 
 function getMenuItems(menu) {
-    return [...menu.querySelectorAll('button:enabled, input:checked')].filter(el => el.getClientRects().length > 0);
+    return [...menu.querySelectorAll('button:enabled, input:checked, input[type="checkbox"], input[type="range"]')].filter(el => el.getClientRects().length > 0);
 }
 
 // Move o foco entre os botões do menu aberto. Retorna true se a tecla foi usada.
@@ -49,15 +49,15 @@ function navigateMenu(e) {
     if (!menu || performance.now() - menuOpenedAt < MENU_KEY_DELAY) return false;
 
     const focused = document.activeElement;
-    const isRadio = focused.type === 'radio';
-    if (isRadio && arrow[0] !== 0) return false; // esquerda e direita trocam a opção
+    const isOption = ['radio', 'range'].includes(focused.type);
+    if (isOption && arrow[0] !== 0) return false; // esquerda e direita mudam o valor
 
     const items = getMenuItems(menu);
     const isInside = menu.contains(focused) && items.includes(focused);
     const target = isInside
         ? findNearest(items, focused, arrow)
         : items.find(el => el.matches('.btn-primary, .btn-dialog')) || items[0];
-    if (!target) return isRadio;
+    if (!target) return isOption;
     target.focus();
     return true;
 }
@@ -98,11 +98,13 @@ function setupMenus() {
         showAlbumList();
     });
     // O clique fora da caixa chega ao próprio <dialog>
-    albumDialog.addEventListener('click', e => {
-        const { left, right, top, bottom } = albumDialog.getBoundingClientRect();
-        const isOutside = e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom;
-        if (e.target === albumDialog && isOutside) albumDialog.close();
-    });
+    for (const dialog of [albumDialog, document.getElementById('soundDialog')]) {
+        dialog.addEventListener('click', e => {
+            const { left, right, top, bottom } = dialog.getBoundingClientRect();
+            const isOutside = e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom;
+            if (e.target === dialog && isOutside) dialog.close();
+        });
+    }
 
     document.getElementById('reportDialog').addEventListener('cancel', e => {
         e.preventDefault();

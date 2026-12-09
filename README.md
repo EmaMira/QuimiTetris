@@ -30,7 +30,8 @@ Na primeira partida, um tutorial de três passos ensina a montar a água. Dá pa
 | Descer | ↓ ou S | Botão ou arrastar para baixo |
 | Encaixar | Espaço | Botão ou deslizar rápido para baixo |
 | Pausar | P ou Esc | Botão |
-| Ligar ou desligar o som | M | Botão |
+| Silenciar tudo | M | |
+| Ajustar o volume | Botão de som | Botão de som |
 | Começar ou continuar | Enter | Botão |
 
 ### Níveis
@@ -91,6 +92,7 @@ Existe uma substância que não aparece no receituário até ser descoberta.
 - **Tutorial:** três passos jogáveis na primeira partida, com explicação a cada erro.
 - **Recorde:** melhor pontuação e maior nível salvos no navegador, com aviso de "Novo recorde!".
 - **Álbum de substâncias:** coleção salva no navegador, com tipo de ligação, estado físico, uso no dia a dia e curiosidade.
+- **Música e volume:** trilha própria, com volumes separados para música e efeitos.
 - **Assuntos:** completo, covalentes, iônicas ou gases nobres.
 - **Missões:** 8 níveis com objetivos próprios e, depois, missões sorteadas sem fim.
 - **Progressão:** os elementos são liberados aos poucos, com uma explicação curta a cada novidade.
@@ -130,7 +132,7 @@ Existe uma substância que não aparece no receituário até ser descoberta.
 
 ### Código
 
-- O arquivo único de 1.721 linhas foi dividido em 20 arquivos JavaScript e 3 de CSS.
+- O arquivo único de 1.721 linhas foi dividido em 21 arquivos JavaScript e 3 de CSS.
 
 ## Organização do código
 
@@ -157,7 +159,8 @@ O jogo usa HTML, CSS e JavaScript puros.
 | `js/ui.js` | Placar, avisos e receituário |
 | `js/menus.js` | Navegação nos menus |
 | `js/input.js` | Teclado, botões e toque |
-| `js/audio.js` | Sons |
+| `js/audio.js` | Efeitos sonoros |
+| `js/music.js` | Música e painel de som |
 | `js/main.js` | Inicialização |
 | `css/` | Estilos: página, jogo e telas pequenas |
 
