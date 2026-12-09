@@ -6,7 +6,9 @@ Projeto do curso de Ciência da Computação da UNIFAP, desenvolvido por Ema Mir
 
 ## Como abrir
 
-Baixe o projeto e abra o arquivo `index.html` no navegador. Não é preciso instalar nada.
+**[Jogar agora](https://emamira.github.io/QuimiTetris/)**, direto no navegador, pelo computador ou celular.
+
+Para jogar sem internet, baixe o projeto e abra o arquivo `index.html`. Não é preciso instalar nada.
 
 ## Como jogar
 
