@@ -3,6 +3,9 @@
 function startGame() {
     closeDialogs();
     sound.init();
+    saveRecord(); // da partida anterior, se foi interrompida
+    if (tutorial.active) closeTutorial();
+    scoreToBeat = record.score;
     resetGameState();
     releaseAllInputs();
     renderNextPiecePreview();
@@ -27,6 +30,7 @@ function togglePause() {
 
 function triggerGameOver() {
     game.status = STATE.GAMEOVER;
+    saveRecord();
     setStatusBanner('Fim de experimento');
     showOverlay(
         'Fim de experimento',
@@ -59,6 +63,11 @@ async function lockAndEvaluate() {
 
     await resolveReactions(runId);
     if (runId !== game.runId) return; // o jogador reiniciou durante a animação
+
+    if (tutorial.active) {
+        finishTutorialStep();
+        return;
+    }
 
     const leveledUp = isMissionComplete();
     if (leveledUp) completeMission();

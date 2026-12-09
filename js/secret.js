@@ -1,17 +1,7 @@
 /* Receita secreta: fica fora do receituário até o jogador descobrir. */
 
-const SECRET_KEY = 'quimitetris-secret-found';
 const FART_DELAY = 0.92; // segundos até o personagem soltar o pum, conforme a animação em game.css
-let isSecretFound = loadSecret();
-
-// O navegador pode bloquear o armazenamento; nesse caso a descoberta vale só até fechar a página
-function loadSecret() {
-    try {
-        return localStorage.getItem(SECRET_KEY) === '1';
-    } catch {
-        return false;
-    }
-}
+let isSecretFound = readStorage('secret-found') === '1';
 
 function isRecipeVisible(recipe) {
     return !recipe.secret || isSecretFound;
@@ -22,9 +12,7 @@ function celebrateSecret() {
     playFart();
     if (isSecretFound) return false;
     isSecretFound = true;
-    try {
-        localStorage.setItem(SECRET_KEY, '1');
-    } catch { /* sem armazenamento */ }
+    writeStorage('secret-found', '1');
     updateUnlocked();
     return true;
 }

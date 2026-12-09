@@ -8,7 +8,7 @@ function gameLoop(timestamp) {
     lastTime = timestamp;
 
     if (game.status === STATE.PLAYING) {
-        game.elapsedMs += deltaTime;
+        if (!tutorial.active) game.elapsedMs += deltaTime;
         updateTimerDisplay();
         updateHeldInputs(deltaTime);
         updatePiece(deltaTime, held.down);
@@ -24,6 +24,8 @@ setupButtons();
 setupTouch();
 setupAutoPause();
 setupSecret();
+setupRecord();
+document.getElementById('btnTutorial').hidden = !tutorial.done; // na primeira vez, já começa por ele
 setLevel(1);
 updateHUD();
 updateMission();
