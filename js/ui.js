@@ -90,16 +90,15 @@ function updateMission() {
     document.getElementById('missionBar').style.width = `${game.missionProgress / target * 100}%`;
 }
 
-// Apaga da legenda e do receituário o que ainda não foi liberado
+// Apaga da legenda os elementos bloqueados e mostra só as receitas possíveis neste nível
 function updateUnlocked() {
     const unlocked = getUnlockedElements(game.level);
     for (const el of Object.keys(ELEMENTS)) {
         document.getElementById(`element-${el}`).classList.toggle('locked', !unlocked.includes(el));
     }
     for (const recipe of RECIPES) {
-        const card = document.getElementById(`recipe-${recipe.id}`);
-        card.classList.toggle('locked', !isRecipeUnlocked(recipe, game.level));
-        card.hidden = !isRecipeVisible(recipe);
+        const isAvailable = isRecipeUnlocked(recipe, game.level) && isRecipeVisible(recipe);
+        document.getElementById(`recipe-${recipe.id}`).hidden = !isAvailable;
     }
 }
 

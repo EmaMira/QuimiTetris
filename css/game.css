@@ -613,7 +613,6 @@ kbd {
     color: #ffffff;
 }
 
-.recipe.locked,
 .element.locked {
     opacity: 0.35;
 }
@@ -766,6 +765,29 @@ kbd {
 
 .report-formed strong {
     color: var(--navy-dark);
+}
+
+.report-mistakes {
+    display: grid;
+    gap: 14px;
+    margin: 8px 0 18px;
+    list-style: none;
+}
+
+.report-mistakes li {
+    font-size: 0.92rem;
+}
+
+.report-mistakes strong {
+    color: var(--navy-dark);
+}
+
+.answer-wrong {
+    color: #b4232a;
+}
+
+.answer-right {
+    color: #15803d;
 }
 
 .report-fact {

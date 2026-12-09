@@ -111,13 +111,14 @@ function buildQuiz() {
    QUIZ
    -------------------------------------------------------------------------- */
 
-const quiz = { questions: [], index: 0, hits: 0 };
+const quiz = { questions: [], index: 0, hits: 0, mistakes: [] };
 
 function openQuiz() {
     game.quizUsed = true;
     quiz.questions = buildQuiz();
     quiz.index = 0;
     quiz.hits = 0;
+    quiz.mistakes = [];
     document.getElementById('quizIntro').hidden = false;
     renderQuestion();
     document.getElementById('quizDialog').showModal();
@@ -154,7 +155,8 @@ function answerQuestion(chosen) {
     }
     if (!isRight) chosen.classList.add('wrong');
 
-    const { why } = quiz.questions[quiz.index];
+    const { text, options, why } = quiz.questions[quiz.index];
+    if (!isRight) quiz.mistakes.push({ text, chosen: chosen.textContent, correct: options[0], why });
     document.getElementById('quizFeedback').textContent = `${isRight ? 'Certo!' : 'Não foi dessa vez.'} ${why}`;
 
     const next = document.getElementById('btnQuizNext');
@@ -202,10 +204,24 @@ function openReport() {
     `).join('') || '<li>Nenhuma desta vez.</li>';
     for (const recipe of formed) drawRecipeDiagram(document.getElementById(`report-${recipe.id}`), recipe);
 
+    renderMistakes();
+
     const { name, fact } = shuffle(formed.length ? formed : RECIPES.filter(isRecipeVisible))[0];
     document.getElementById('reportFactTitle').textContent = `Você sabia? ${name}`;
     document.getElementById('reportFact').textContent = fact;
     document.getElementById('reportDialog').showModal();
+}
+
+function renderMistakes() {
+    document.getElementById('reportReview').hidden = quiz.mistakes.length === 0;
+    document.getElementById('reportMistakes').innerHTML = quiz.mistakes.map(({ text, chosen, correct, why }) => `
+        <li>
+            <strong>${text}</strong>
+            <p class="answer-wrong">Sua resposta: ${chosen}</p>
+            <p class="answer-right">Resposta certa: ${correct}</p>
+            <p>${why}</p>
+        </li>
+    `).join('');
 }
 
 function isDialogOpen() {
