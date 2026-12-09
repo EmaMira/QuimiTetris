@@ -25,6 +25,7 @@ setupTouch();
 setupAutoPause();
 setupSecret();
 setupRecord();
+renderAlbumCount();
 document.getElementById('btnTutorial').hidden = !tutorial.done; // na primeira vez, já começa por ele
 setLevel(1);
 updateHUD();

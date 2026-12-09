@@ -99,6 +99,7 @@
                         <button type="button" id="btnStartGame" class="btn-primary">Iniciar partida</button>
                         <button type="button" id="btnRestart" class="btn-secondary" hidden>Reiniciar partida</button>
                         <button type="button" id="btnTutorial" class="btn-secondary" hidden>Ver tutorial</button>
+                        <button type="button" id="btnAlbum" class="btn-secondary"></button>
                     </div>
                 </div>
             </section>
@@ -229,6 +230,33 @@
         <button type="button" class="btn-dialog-link" id="btnReportClose">Fechar</button>
     </dialog>
 
+    <!-- ÁLBUM DE SUBSTÂNCIAS -->
+    <dialog class="dialog album" id="albumDialog" aria-labelledby="albumTitle">
+        <div id="albumOverview">
+            <h2 id="albumTitle">Álbum de substâncias</h2>
+            <p id="albumCount"></p>
+            <div class="mission-track"><div id="albumBar"></div></div>
+            <div class="album-list" id="albumList"><!-- Preenchido via JS --></div>
+        </div>
+        <div id="albumDetail" hidden>
+            <div class="album-head">
+                <canvas id="albumDiagram" aria-hidden="true"></canvas>
+                <div>
+                    <h2 id="albumFormula"></h2>
+                    <p id="albumName"></p>
+                </div>
+            </div>
+            <dl class="album-info">
+                <dt>Ligação</dt><dd id="albumBond"></dd>
+                <dt>Em temperatura ambiente</dt><dd id="albumState"></dd>
+                <dt>No dia a dia</dt><dd id="albumUse"></dd>
+                <dt>Curiosidade</dt><dd id="albumFact"></dd>
+            </dl>
+            <button type="button" class="btn-dialog" id="btnAlbumBack">Voltar ao álbum</button>
+        </div>
+        <button type="button" class="btn-dialog-link" id="btnAlbumClose">Fechar</button>
+    </dialog>
+
     <!-- RODAPÉ INSTITUCIONAL UNIFAP -->
     <footer class="unifap-footer">
         <div class="unifap-brand">
@@ -294,6 +322,7 @@
     <script src="js/chemistry.js"></script>
     <script src="js/missions.js"></script>
     <script src="js/secret.js"></script>
+    <script src="js/album.js"></script>
     <script src="js/pieces.js"></script>
     <script src="js/tutorial.js"></script>
     <script src="js/record.js"></script>

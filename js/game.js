@@ -130,12 +130,14 @@ function scoreReactions(reactions, combo) {
     game.substances += reactions.length;
     countSubstances(reactions.map(({ recipe }) => recipe));
 
+    const added = addToAlbum(reactions.map(({ recipe }) => recipe));
     const hasSecret = reactions.some(({ recipe }) => recipe.secret);
     const isDiscovery = hasSecret && celebrateSecret();
     sound.reaction(combo);
     highlightRecipes(reactions.map(({ recipe }) => recipe.id));
     const names = reactions.map(({ recipe }) => recipe.name).join(' + ');
     if (isDiscovery) setStatusBanner('Receita secreta descoberta!', true);
+    else if (added.length > 0) setStatusBanner(`Nova no álbum: ${added.map(({ name }) => name).join(' + ')}`, true);
     else setStatusBanner(combo > 1 ? `Cadeia x${combo}: ${names}` : names, true);
 }
 

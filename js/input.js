@@ -145,6 +145,9 @@ function setupButtons() {
     onClick('btnRestart', startGame);
     onClick('btnTutorial', startTutorial);
     onClick('btnSkipTutorial', startGame);
+    onClick('btnAlbum', openAlbum);
+    onClick('btnAlbumBack', showAlbumList);
+    onClick('btnAlbumClose', closeDialogs);
     onClick('btnPause', togglePause);
     onClick('btnSound', toggleSound);
     onClick('btnRecipes', openRecipes);
