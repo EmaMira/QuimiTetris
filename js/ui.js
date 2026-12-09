@@ -138,11 +138,6 @@ function highlightRecipes(ids) {
     recipeTimeout = setTimeout(clear, 1800);
 }
 
-function toggleSound() {
-    sound.enabled = !sound.enabled;
-    document.getElementById('soundIcon').setAttribute('href', sound.enabled ? '#i-sound' : '#i-mute');
-}
-
 // Gaveta de receitas (celular): pausa ao abrir e retoma ao fechar
 let resumeOnClose = false;
 function openRecipes() {

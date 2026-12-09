@@ -157,7 +157,8 @@ function setupButtons() {
     onClick('btnAlbumNext', () => stepAlbum(1));
     onClick('btnAlbumClose', closeDialogs);
     onClick('btnPause', togglePause);
-    onClick('btnSound', toggleSound);
+    onClick('btnSound', openSoundPanel);
+    onClick('btnSoundClose', closeDialogs);
     onClick('btnRecipes', openRecipes);
     onClick('btnCloseRecipes', closeRecipes);
 
