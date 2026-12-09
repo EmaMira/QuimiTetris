@@ -159,10 +159,6 @@
         font-size: 0.82rem;
     }
 
-    .board-overlay .overlay-summary {
-        gap: 14px;
-    }
-
     .board-overlay .overlay-links .btn-secondary {
         padding: 0 10px;
         font-size: 0.8rem;

@@ -27,9 +27,8 @@ setupSecret();
 setupModes();
 setupRecord();
 renderAlbumCount();
-document.getElementById('btnTutorial').hidden = !tutorial.done; // na primeira vez, já começa por ele
-updateHUD();
-previewMode();
+setupMenus();
+openStartMenu();
 renderStaticDrawings();
 document.fonts.ready.then(renderStaticDrawings); // redesenha com as fontes carregadas
 requestAnimationFrame(gameLoop);

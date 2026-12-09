@@ -134,6 +134,7 @@ function openQuiz() {
     document.getElementById('quizIntro').hidden = false;
     renderQuestion();
     document.getElementById('quizDialog').showModal();
+    markMenuOpened();
 }
 
 function renderQuestion() {
@@ -222,6 +223,7 @@ function openReport() {
     document.getElementById('reportFactTitle').textContent = `Você sabia? ${name}`;
     document.getElementById('reportFact').textContent = fact;
     document.getElementById('reportDialog').showModal();
+    markMenuOpened();
 }
 
 function renderMistakes() {

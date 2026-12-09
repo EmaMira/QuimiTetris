@@ -2,6 +2,8 @@
 
 const album = loadAlbum(); // quantas vezes cada substância foi formada, por id
 
+let shownRecipe = null; // ficha aberta
+
 const STATE_NAMES = { gas: 'Gás', liquid: 'Líquido', solid: 'Sólido' };
 const BOND_NAMES = { 1: 'simples', 2: 'dupla', 3: 'tripla' };
 
@@ -36,12 +38,14 @@ function renderAlbumCount() {
 }
 
 function openAlbum() {
+    shownRecipe = null;
     renderAlbumCount();
     document.getElementById('albumList').replaceChildren(...RECIPES.map(createAlbumCard));
     showAlbumList();
     const dialog = document.getElementById('albumDialog');
     dialog.showModal();
     dialog.scrollTop = 0;
+    markMenuOpened();
 }
 
 function createAlbumCard(recipe) {
@@ -58,6 +62,7 @@ function createAlbumCard(recipe) {
         <small>${isFound ? `Formada ${album[recipe.id]}x` : 'Ainda não formada'}</small>
     `;
     if (!isHidden) drawRecipeDiagram(card.querySelector('canvas'), recipe);
+    card.dataset.id = recipe.id;
     card.addEventListener('click', () => showAlbumDetail(recipe));
     return card;
 }
@@ -73,14 +78,35 @@ function showAlbumDetail(recipe) {
         albumUse: recipe.use,
         albumFact: recipe.fact
     };
+    shownRecipe = recipe;
     for (const [id, text] of Object.entries(texts)) document.getElementById(id).textContent = text;
+    const wasOpen = isAlbumDetailOpen();
     setAlbumView(true);
+    document.getElementById('albumSteps').hidden = getFoundRecipes().length < 2;
     document.getElementById('albumDialog').scrollTop = 0;
-    document.getElementById('btnAlbumBack').focus();
+    if (!wasOpen) document.getElementById('btnAlbumBack').focus();
 }
 
+// Volta à lista, no cartão que estava aberto
 function showAlbumList() {
     setAlbumView(false);
+    if (shownRecipe) document.querySelector(`.album-card[data-id="${shownRecipe.id}"]`).focus();
+    shownRecipe = null;
+}
+
+function isAlbumDetailOpen() {
+    return !document.getElementById('albumDetail').hidden;
+}
+
+function getFoundRecipes() {
+    return RECIPES.filter(({ id }) => album[id]);
+}
+
+// step: 1 = próxima ficha, -1 = anterior
+function stepAlbum(step) {
+    const found = getFoundRecipes();
+    const index = found.indexOf(shownRecipe) + step;
+    showAlbumDetail(found[(index + found.length) % found.length]);
 }
 
 function setAlbumView(isDetail) {

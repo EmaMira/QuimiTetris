@@ -18,7 +18,7 @@ Na primeira partida, um tutorial de três passos ensina a montar a água. Dá pa
 - Cumpra a missão de cada nível para avançar.
 - Você tem 3 chances. Ao perder a última, pode ganhar mais uma no quiz.
 - O recorde (melhor pontuação e maior nível) fica salvo no navegador.
-- O álbum reúne as substâncias já formadas. Para abri-lo, use o botão na tela inicial, na pausa ou no fim de jogo.
+- O álbum reúne as substâncias já formadas. Para abri-lo, use o botão no menu inicial ou na pausa.
 
 ### Controles
 
@@ -49,13 +49,13 @@ Na primeira partida, um tutorial de três passos ensina a montar a água. Dá pa
 
 ### Assuntos
 
-Na tela inicial ou no fim de jogo, dá para escolher um assunto. Cada um tem seus próprios níveis, missões e recorde, e o quiz acompanha o tema.
+No menu inicial, dá para escolher um assunto. Cada um tem seus próprios níveis, missões e recorde, e o quiz acompanha o tema.
 
 | Assunto | O que muda | Link direto |
 |---|---|---|
 | Completo | O jogo inteiro, com os níveis acima | `index.html` |
-| Ligações covalentes | Só não-metais | `index.html?modo=covalentes` |
-| Ligações iônicas | Só compostos iônicos reagem | `index.html?modo=ionicas` |
+| Covalentes | Só não-metais | `index.html?modo=covalentes` |
+| Iônicas | Só compostos iônicos reagem | `index.html?modo=ionicas` |
 | Gases nobres | Hélio e neônio desde o início | `index.html?modo=nobres` |
 
 O link direto abre o jogo com o assunto já escolhido, útil para o professor enviar à turma.
@@ -91,7 +91,7 @@ Existe uma substância que não aparece no receituário até ser descoberta.
 - **Tutorial:** três passos jogáveis na primeira partida, com explicação a cada erro.
 - **Recorde:** melhor pontuação e maior nível salvos no navegador, com aviso de "Novo recorde!".
 - **Álbum de substâncias:** coleção salva no navegador, com tipo de ligação, estado físico, uso no dia a dia e curiosidade.
-- **Assuntos:** completo, ligações covalentes, ligações iônicas ou gases nobres.
+- **Assuntos:** completo, covalentes, iônicas ou gases nobres.
 - **Missões:** 8 níveis com objetivos próprios e, depois, missões sorteadas sem fim.
 - **Progressão:** os elementos são liberados aos poucos, com uma explicação curta a cada novidade.
 - **Receita secreta:** uma substância escondida, com uma surpresa para quem a descobrir.
@@ -102,6 +102,8 @@ Existe uma substância que não aparece no receituário até ser descoberta.
 
 ### Controles
 
+- Menus com setas do teclado e Enter; Esc volta, e tocar fora fecha o álbum e o receituário.
+- Menu inicial acessível pela pausa e pelo relatório final.
 - Segurar para mover ou descer continuamente.
 - Giro nos dois sentidos e tempo para ajustar a peça antes de encaixar.
 - Teclas novas: Enter, Esc, Z, X e M.
@@ -128,7 +130,7 @@ Existe uma substância que não aparece no receituário até ser descoberta.
 
 ### Código
 
-- O arquivo único de 1.721 linhas foi dividido em 19 arquivos JavaScript e 3 de CSS.
+- O arquivo único de 1.721 linhas foi dividido em 20 arquivos JavaScript e 3 de CSS.
 
 ## Organização do código
 
@@ -153,6 +155,7 @@ O jogo usa HTML, CSS e JavaScript puros.
 | `js/game.js` | Fluxo da partida e pontuação |
 | `js/render.js` | Desenho do tabuleiro e animações |
 | `js/ui.js` | Placar, avisos e receituário |
+| `js/menus.js` | Navegação nos menus |
 | `js/input.js` | Teclado, botões e toque |
 | `js/audio.js` | Sons |
 | `js/main.js` | Inicialização |

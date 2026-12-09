@@ -13,7 +13,7 @@ const MODES = {
         extraMissions: EXTRA_MISSIONS
     },
     covalentes: {
-        name: 'Ligações covalentes',
+        name: 'Covalentes',
         topic: 'covalent',
         accepts: isCovalent,
         levels: [
@@ -36,7 +36,7 @@ const MODES = {
         ]
     },
     ionicas: {
-        name: 'Ligações iônicas',
+        name: 'Iônicas',
         topic: 'ionic',
         accepts: isIonic,
         levels: [
@@ -132,12 +132,13 @@ function getElementWeight(el) {
 }
 
 function setupModes() {
-    const select = document.getElementById('modeSelect');
-    select.replaceChildren(...Object.entries(MODES).map(([id, { name }]) => new Option(name, id)));
-    select.value = selectedMode;
-    select.addEventListener('change', () => {
-        selectedMode = select.value;
-        if (game.status === STATE.START) previewMode();
+    const options = document.getElementById('modeOptions');
+    options.innerHTML = Object.entries(MODES).map(([id, { name }]) => `
+        <label><input type="radio" name="mode" value="${id}" ${id === selectedMode ? 'checked' : ''}><span>${name}</span></label>
+    `).join('');
+    options.addEventListener('change', e => {
+        selectedMode = e.target.value;
+        previewMode();
         renderRecord();
     });
 }

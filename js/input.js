@@ -87,7 +87,12 @@ const KEY_ACTIONS = {
 
 function setupKeyboard() {
     document.addEventListener('keydown', e => {
-        if (e.ctrlKey || e.metaKey || e.altKey || isDialogOpen()) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (!e.repeat && navigateMenu(e)) {
+            e.preventDefault();
+            return;
+        }
+        if (isDialogOpen()) return;
 
         if (document.body.classList.contains('recipes-open')) {
             if (e.code === 'Escape') closeRecipes();
@@ -104,8 +109,8 @@ function setupKeyboard() {
 
         const inGame = game.status === STATE.PLAYING || game.status === STATE.RESOLVING;
         if (!inGame) {
-            // Enter inicia ou continua, a menos que um botão ou a lista de assuntos esteja em foco
-            if (e.code === 'Enter' && !e.repeat && !e.target.closest('button, select')) startOrResume();
+            // Enter inicia ou continua, a menos que um botão já esteja em foco
+            if (e.code === 'Enter' && !e.repeat && !e.target.closest('button')) startOrResume();
             return;
         }
 
@@ -143,10 +148,13 @@ function setupButtons() {
     };
     onClick('btnStartGame', startOrResume);
     onClick('btnRestart', startGame);
+    onClick('btnMenu', openStartMenu);
     onClick('btnTutorial', startTutorial);
     onClick('btnSkipTutorial', startGame);
     onClick('btnAlbum', openAlbum);
     onClick('btnAlbumBack', showAlbumList);
+    onClick('btnAlbumPrev', () => stepAlbum(-1));
+    onClick('btnAlbumNext', () => stepAlbum(1));
     onClick('btnAlbumClose', closeDialogs);
     onClick('btnPause', togglePause);
     onClick('btnSound', toggleSound);
@@ -155,7 +163,7 @@ function setupButtons() {
 
     onClick('btnQuizNext', nextQuestion);
     onClick('btnQuizSkip', finishQuiz);
-    onClick('btnReportClose', closeDialogs);
+    onClick('btnReportMenu', openStartMenu);
     onClick('btnReportRestart', startGame);
     // Esc no quiz equivale a pular
     document.getElementById('quizDialog').addEventListener('cancel', e => {
