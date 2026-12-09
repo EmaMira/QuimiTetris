@@ -3,17 +3,19 @@
 function startGame() {
     sound.init();
     resetGameState();
+    releaseAllInputs();
     renderNextPiecePreview();
     updateHUD();
     hideOverlay();
-    setStatusBanner('Sintetizando Moléculas...');
+    setStatusBanner('Sintetizando');
     game.status = STATE.PLAYING;
 }
 
 function togglePause() {
     if (game.status === STATE.PLAYING) {
         game.status = STATE.PAUSED;
-        showOverlay('Pausado', 'Jogo Pausado', 'Clique abaixo para continuar sintetizando no QuimiTetris.', 'Continuar', false);
+        releaseAllInputs();
+        showOverlay('Experimento em espera', 'Jogo pausado', 'Pense na próxima ligação e continue quando quiser.', 'Continuar', { restart: true });
     } else if (game.status === STATE.PAUSED) {
         hideOverlay();
         game.status = STATE.PLAYING;
@@ -24,86 +26,112 @@ function triggerGameOver() {
     game.status = STATE.GAMEOVER;
     setStatusBanner('Fim de experimento');
     showOverlay(
-        'Fim de Experimento',
-        'Reator Saturado!',
-        'Suas chances acabaram. Analise seu desempenho e tente bater seu recorde!',
-        'Jogar Novamente',
-        true
+        'Fim de experimento',
+        'Reator saturado',
+        'Suas chances acabaram. Veja o resultado e tente de novo.',
+        'Jogar novamente',
+        { summary: true }
     );
 }
 
-// Fixa a peça, resolve todas as reações e chama a próxima peça
+// Fixa a peça, resolve as reações em cadeia e chama a próxima peça
 async function lockAndEvaluate() {
     const runId = game.runId;
     game.status = STATE.RESOLVING;
     placePiece(game.board, game.activePiece);
     game.activePiece = null;
-    applyGravity(game.board);
+    updateHUD();
+    if (dropLooseAtoms()) await sleep(SETTLE_MS);
 
     await resolveReactions(runId);
-    if (runId !== game.runId) return; // o jogador reiniciou durante as reações
+    if (runId !== game.runId) return; // o jogador reiniciou durante a animação
 
     updateHUD();
     spawnNextPiece();
 }
 
 async function resolveReactions(runId) {
-    for (let combo = 1; ; combo++) {
-        const match = findMolecule(game.board);
-        const fullRows = match ? [] : getFullRows(game.board);
-        if (!match && fullRows.length === 0) return;
+    for (let combo = 1; runId === game.runId; combo++) {
+        game.reactions = findReactions(game.board);
+        let cells = game.reactions.flatMap(reaction => reaction.cells);
 
-        const cells = match ? match.cells : cellsOfRows(fullRows);
-        if (match) scoreMolecule(match, combo);
-        else scoreRows(fullRows, combo); // única forma de remover gases nobres
-
-        game.highlightedCells = new Set(cells.map(({ r, c }) => `${r},${c}`));
-        updateHUD();
-        await sleep(HIGHLIGHT_MS);
-        if (runId !== game.runId) return;
-
-        clearCells(game.board, cells);
-        game.highlightedCells.clear();
-        applyGravity(game.board);
-        await sleep(SETTLE_MS);
-        if (runId !== game.runId) return;
+        if (cells.length > 0) {
+            scoreReactions(game.reactions, combo);
+        } else {
+            // Gases nobres não reagem: só saem quando a linha fica completa
+            cells = getNobleCellsInRows(game.board, getFullRows(game.board));
+            if (cells.length === 0) return;
+            scoreNobleGases(cells, combo);
+        }
+        await removeCells(cells, runId);
     }
 }
 
-function scoreMolecule({ recipe, cells }, combo) {
-    const gained = recipe.points * combo;
-    game.score += gained;
-    game.molecules++;
-    game.level = Math.floor(game.molecules / MOLECULES_PER_LEVEL) + 1;
+// Destaca e remove os átomos, depois aplica a gravidade
+async function removeCells(cells, runId) {
+    game.highlightedCells = new Set(cells.map(({ r, c }) => `${r},${c}`));
+    updateHUD();
+    await sleep(HIGHLIGHT_MS);
+    if (runId !== game.runId) return;
+
+    addParticles(cells);
+    clearCells(game.board, cells);
+    game.reactions = [];
+    game.highlightedCells.clear();
+    dropLooseAtoms();
+    await sleep(SETTLE_MS);
+}
+
+// Aplica a gravidade com animação. Retorna false se nada caiu.
+function dropLooseAtoms() {
+    game.falls = applyGravity(game.board);
+    game.fallStart = performance.now();
+    return game.falls.size > 0;
+}
+
+// Reações em cadeia multiplicam os pontos
+function scoreReactions(reactions, combo) {
+    let total = 0;
+    for (const { recipe, cells } of reactions) {
+        const gained = recipe.points * combo;
+        total += gained;
+        addPopup(cells, `${recipe.formula} +${gained}`);
+    }
+    game.score += total;
+    game.substances += reactions.length;
+    game.level = Math.floor(game.substances / SUBSTANCES_PER_LEVEL) + 1;
     game.dropInterval = Math.max(DROP_INTERVAL_MIN, DROP_INTERVAL_START - (game.level - 1) * DROP_INTERVAL_STEP);
 
     sound.reaction(combo);
-    setStatusBanner(`${recipe.formula} (${recipe.name}) +${gained} pts!`, true);
-    highlightRecipe(recipe.id);
-
-    const avgC = cells.reduce((s, cell) => s + cell.c, 0) / cells.length;
-    const avgR = cells.reduce((s, cell) => s + cell.r, 0) / cells.length;
-    addPopup((avgC + 0.5) * CELL_SIZE, avgR * CELL_SIZE, `${recipe.formula} +${gained}`);
+    highlightRecipes(reactions.map(({ recipe }) => recipe.id));
+    const names = reactions.map(({ recipe }) => recipe.name).join(' + ');
+    setStatusBanner(combo > 1 ? `Cadeia x${combo}: ${names}` : names, true);
 }
 
-function scoreRows(rows, combo) {
-    const gained = rows.length * LINE_POINTS * combo;
+function scoreNobleGases(cells, combo) {
+    const gained = cells.length * NOBLE_POINTS * combo;
     game.score += gained;
     sound.lineClear();
-    setStatusBanner(`Linha Completa! +${gained} pts`, true);
-    addPopup(BOARD_WIDTH / 2, rows[0] * CELL_SIZE, `LINHA +${gained}`);
+    setStatusBanner('Gás nobre liberado', true);
+    addPopup(cells, `Gás nobre +${gained}`);
 }
 
 function spawnNextPiece() {
     game.activePiece = game.nextPiece;
     game.nextPiece = createPiece();
-    game.dropCounter = 0;
+    resetLock();
+    releaseSoftDrop();
     renderNextPiecePreview();
 
     if (!canPlace(game.board, game.activePiece)) {
         loseChance();
         if (game.status === STATE.GAMEOVER) return;
     }
+    resumePlaying();
+}
+
+// Devolve o controle ao jogador, ou pausa se ele não estiver vendo o tabuleiro
+function resumePlaying() {
     game.status = STATE.PLAYING;
     if (document.hidden || document.body.classList.contains('recipes-open')) togglePause();
 }

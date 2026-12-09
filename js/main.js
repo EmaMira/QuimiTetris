@@ -9,13 +9,9 @@ function gameLoop(timestamp) {
 
     if (game.status === STATE.PLAYING) {
         game.elapsedMs += deltaTime;
-        game.dropCounter += deltaTime;
         updateTimerDisplay();
-
-        if (game.dropCounter >= game.dropInterval) {
-            game.dropCounter = 0;
-            if (!movePiece(0, 1)) lockAndEvaluate();
-        }
+        updateHeldInputs(deltaTime);
+        updatePiece(deltaTime, held.down);
     }
 
     drawBoard(deltaTime);
@@ -27,6 +23,8 @@ setupKeyboard();
 setupButtons();
 setupTouch();
 setupAutoPause();
+updateHUD();
 game.nextPiece = createPiece();
-renderNextPiecePreview();
+renderStaticDrawings();
+document.fonts.ready.then(renderStaticDrawings); // redesenha com as fontes carregadas
 requestAnimationFrame(gameLoop);

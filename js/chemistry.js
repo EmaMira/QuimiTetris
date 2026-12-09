@@ -1,61 +1,41 @@
-/* Busca por átomos vizinhos que completem alguma receita. */
+/* Busca por substâncias montadas no tabuleiro, respeitando a geometria:
+   o átomo central precisa tocar (lado a lado) todos os outros átomos da receita. */
 
 const DIRECTIONS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-// Retorna { recipe, cells } da primeira receita encontrada, ou null.
-// RECIPES está em ordem de prioridade: as moléculas maiores vêm primeiro.
-function findMolecule(board) {
+// Lista as substâncias formadas: [{ recipe, cells }], com o átomo central em cells[0].
+// Cada átomo entra em uma só reação. A ordem de RECIPES define a prioridade.
+function findReactions(board) {
+    const reactions = [];
+    const used = new Set();
     for (const recipe of RECIPES) {
         for (let r = 0; r < ROWS; r++) {
             for (let c = 0; c < COLS; c++) {
-                const el = board[r][c];
-                if (!el || !recipe.req[el]) continue;
-                const cells = findRecipeCells(board, { r, c, el }, recipe.req);
-                if (cells) return { recipe, cells };
+                const cells = matchRecipeAt(board, recipe, r, c, used);
+                if (!cells) continue;
+                cells.forEach(cell => used.add(`${cell.r},${cell.c}`));
+                reactions.push({ recipe, cells });
             }
         }
     }
-    return null;
+    return reactions;
 }
 
-// Expande o grupo a partir de uma célula até reunir todos os átomos da receita
-function findRecipeCells(board, startCell, req) {
-    const targetSize = Object.values(req).reduce((a, b) => a + b, 0);
-    const path = [startCell];
-    const counts = { [startCell.el]: 1 };
-    const visited = new Set([`${startCell.r},${startCell.c}`]);
+// Tenta montar a receita com o átomo central em (r, c)
+function matchRecipeAt(board, recipe, r, c, used) {
+    if (board[r][c] !== recipe.center || used.has(`${r},${c}`)) return null;
 
-    function expand() {
-        if (path.length === targetSize) return true;
-
-        for (const nb of findNeighbors()) {
-            visited.add(nb.key);
-            counts[nb.el] = (counts[nb.el] || 0) + 1;
-            path.push(nb);
-
-            if (expand()) return true;
-
-            path.pop();
-            counts[nb.el]--;
-            visited.delete(nb.key);
+    const missing = { ...recipe.req };
+    missing[recipe.center]--;
+    const cells = [{ r, c }];
+    for (const [dr, dc] of DIRECTIONS) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS || used.has(`${nr},${nc}`)) continue;
+        if (missing[board[nr][nc]] > 0) {
+            missing[board[nr][nc]]--;
+            cells.push({ r: nr, c: nc });
         }
-        return false;
     }
-
-    function findNeighbors() {
-        const neighbors = [];
-        for (const node of path) {
-            for (const [dr, dc] of DIRECTIONS) {
-                const r = node.r + dr;
-                const c = node.c + dc;
-                const key = `${r},${c}`;
-                if (r < 0 || r >= ROWS || c < 0 || c >= COLS || visited.has(key)) continue;
-                const el = board[r][c];
-                if (el && (counts[el] || 0) < (req[el] || 0)) neighbors.push({ r, c, el, key });
-            }
-        }
-        return neighbors;
-    }
-
-    return expand() ? path : null;
+    return Object.values(missing).every(n => n === 0) ? cells : null;
 }

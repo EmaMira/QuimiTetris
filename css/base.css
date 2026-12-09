@@ -30,7 +30,7 @@
 body {
     background-color: var(--bg-periwinkle);
     /* Padrão SVG sem emendas desenhado à mão com vidrarias e fórmulas químicas */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' opacity='0.34'%3E%3C!-- Orbital Atômico --%3E%3Cg transform='translate(46,44)'%3E%3Cellipse rx='22' ry='9' transform='rotate(-35)'/%3E%3Cellipse rx='22' ry='9' transform='rotate(35)'/%3E%3Ccircle cx='0' cy='0' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='14' cy='-9' r='2' fill='%23ffffff'/%3E%3Ccircle cx='-13' cy='10' r='2' fill='%23ffffff'/%3E%3Cpath d='M-22,-12 Q-26,-2 -20,8' stroke-width='1.5'/%3E%3C/g%3E%3C!-- Gota H2O --%3E%3Cg transform='translate(185,48)'%3E%3Cpath d='M0,-24 C14,-6 18,4 18,12 A18,18 0 1,1 -18,12 C-18,4 -14,-6 0,-24 Z'/%3E%3Ctext x='0' y='15' fill='%23ffffff' stroke='none' font-family='Nunito, sans-serif' font-weight='800' font-size='11' text-anchor='middle'%3EH2O%3C/text%3E%3Cpath d='M-22,12 C-22,22 -14,29 -4,31' stroke-width='1.5'/%3E%3C/g%3E%3C!-- Fórmula C2H2 --%3E%3Cg transform='translate(115,108)'%3E%3Ctext x='0' y='0' fill='%23ffffff' stroke='none' font-family='Nunito, sans-serif' font-weight='800' font-size='16' text-anchor='middle'%3EC2H2%3C/text%3E%3Cpath d='M-24,6 Q0,13 24,6' stroke-width='1.5'/%3E%3C/g%3E%3C!-- Frasco Erlenmeyer --%3E%3Cg transform='translate(52,175)'%3E%3Cpath d='M-7,-24 L7,-24 M-5,-24 L-5,-12 L-20,16 C-22,20 -19,24 -14,24 L14,24 C19,24 22,20 20,16 L5,-12 L5,-24'/%3E%3Cpath d='M-13,7 Q0,11 13,7'/%3E%3Ccircle cx='-4' cy='15' r='1.5' fill='%23ffffff'/%3E%3Ccircle cx='5' cy='18' r='1.2' fill='%23ffffff'/%3E%3Cpath d='M22,-4 Q26,8 21,20' stroke-width='1.5'/%3E%3C/g%3E%3C!-- Tubo de Ensaio Inclinado --%3E%3Cg transform='translate(192,165) rotate(35)'%3E%3Crect x='-6' y='-22' width='12' height='42' rx='6'/%3E%3Cline x1='-8' y1='-22' x2='8' y2='-22'/%3E%3Cline x1='-6' y1='-2' x2='6' y2='-2'/%3E%3Cpath d='M0,25 C4,31 4,35 0,37 C-4,35 -4,31 0,25 Z'/%3E%3C/g%3E%3C!-- Bolhas decorativas --%3E%3Ccircle cx='115' cy='42' r='3'/%3E%3Ccircle cx='24' cy='112' r='2.5'/%3E%3Ccircle cx='135' cy='218' r='3.5'/%3E%3Ccircle cx='236' cy='105' r='2.5'/%3E%3Ccircle cx='98' cy='152' r='2' fill='%23ffffff'/%3E%3Ccircle cx='155' cy='76' r='2' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' opacity='0.16'%3E%3C!-- Orbital Atômico --%3E%3Cg transform='translate(46,44)'%3E%3Cellipse rx='22' ry='9' transform='rotate(-35)'/%3E%3Cellipse rx='22' ry='9' transform='rotate(35)'/%3E%3Ccircle cx='0' cy='0' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='14' cy='-9' r='2' fill='%23ffffff'/%3E%3Ccircle cx='-13' cy='10' r='2' fill='%23ffffff'/%3E%3Cpath d='M-22,-12 Q-26,-2 -20,8' stroke-width='1.5'/%3E%3C/g%3E%3C!-- Gota H2O --%3E%3Cg transform='translate(185,48)'%3E%3Cpath d='M0,-24 C14,-6 18,4 18,12 A18,18 0 1,1 -18,12 C-18,4 -14,-6 0,-24 Z'/%3E%3Ctext x='0' y='15' fill='%23ffffff' stroke='none' font-family='Nunito, sans-serif' font-weight='800' font-size='11' text-anchor='middle'%3EH2O%3C/text%3E%3Cpath d='M-22,12 C-22,22 -14,29 -4,31' stroke-width='1.5'/%3E%3C/g%3E%3C!-- Fórmula C2H2 --%3E%3Cg transform='translate(115,108)'%3E%3Ctext x='0' y='0' fill='%23ffffff' stroke='none' font-family='Nunito, sans-serif' font-weight='800' font-size='16' text-anchor='middle'%3EC2H2%3C/text%3E%3Cpath d='M-24,6 Q0,13 24,6' stroke-width='1.5'/%3E%3C/g%3E%3C!-- Frasco Erlenmeyer --%3E%3Cg transform='translate(52,175)'%3E%3Cpath d='M-7,-24 L7,-24 M-5,-24 L-5,-12 L-20,16 C-22,20 -19,24 -14,24 L14,24 C19,24 22,20 20,16 L5,-12 L5,-24'/%3E%3Cpath d='M-13,7 Q0,11 13,7'/%3E%3Ccircle cx='-4' cy='15' r='1.5' fill='%23ffffff'/%3E%3Ccircle cx='5' cy='18' r='1.2' fill='%23ffffff'/%3E%3Cpath d='M22,-4 Q26,8 21,20' stroke-width='1.5'/%3E%3C/g%3E%3C!-- Tubo de Ensaio Inclinado --%3E%3Cg transform='translate(192,165) rotate(35)'%3E%3Crect x='-6' y='-22' width='12' height='42' rx='6'/%3E%3Cline x1='-8' y1='-22' x2='8' y2='-22'/%3E%3Cline x1='-6' y1='-2' x2='6' y2='-2'/%3E%3Cpath d='M0,25 C4,31 4,35 0,37 C-4,35 -4,31 0,25 Z'/%3E%3C/g%3E%3C!-- Bolhas decorativas --%3E%3Ccircle cx='115' cy='42' r='3'/%3E%3Ccircle cx='24' cy='112' r='2.5'/%3E%3Ccircle cx='135' cy='218' r='3.5'/%3E%3Ccircle cx='236' cy='105' r='2.5'/%3E%3Ccircle cx='98' cy='152' r='2' fill='%23ffffff'/%3E%3Ccircle cx='155' cy='76' r='2' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
     background-size: 260px 260px;
     color: var(--text-dark);
     font-family: var(--font-main);
@@ -47,8 +47,8 @@ body {
    ========================================================================== */
 .page-container {
     width: 100%;
-    max-width: 1060px;
-    padding: 18px 16px 24px;
+    max-width: 1120px;
+    padding: 12px 16px 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -57,12 +57,12 @@ body {
 
 .main-title {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 3.8vw, 2.65rem);
+    font-size: 2.1rem;
     font-weight: 700;
     color: #ffffff;
     letter-spacing: -0.01em;
     text-align: center;
-    margin-bottom: 16px;
+    margin-bottom: 10px;
     text-shadow: 0 3px 12px rgba(30, 36, 51, 0.28);
 }
 

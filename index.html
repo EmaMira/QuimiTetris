@@ -12,110 +12,107 @@
     <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
+    <!-- ÍCONES -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <defs>
+            <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+            <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+            <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+            <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3v11M7 10l5 5 5-5M5 20h14"/></symbol>
+            <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></symbol>
+            <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+            <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+            <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+            <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+            <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+            <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5C5 15.5 3 12 3 8.6A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 9 1.6c0 3.4-2 6.9-9 11.9z"/></symbol>
+        </defs>
+    </svg>
 
     <div class="page-container">
-        <!-- TÍTULO SUPERIOR -->
         <h1 class="main-title">QuimiTetris</h1>
 
-        <!-- CARTÃO BRANCO PRINCIPAL -->
         <main class="game-card">
-            <!-- BARRA SUPERIOR DE STATUS EM PÍLULAS -->
-            <header class="hud-bar">
-                <div class="hud-group">
-                    <div class="hud-pill">Pontos: <strong id="scoreVal">0</strong></div>
-                    <div class="hud-pill">Nível: <strong id="levelVal">1</strong></div>
-                    <div class="hud-pill">Moléculas: <strong id="moleculesVal">0</strong></div>
-                </div>
-
-                <div class="status-pill" id="statusPill">
-                    <span class="status-dot"></span>
-                    <span id="statusText">Pronto para Sintetizar!</span>
-                </div>
-
-                <div class="hud-group">
-                    <div class="hud-pill">Chances: <span id="chancesVal">❤️❤️❤️</span></div>
-                    <div class="hud-pill">⏱ <strong id="timerVal">00:00</strong></div>
-                    <button type="button" class="hud-pill sound-toggle" id="btnSound" title="Alternar Som">
-                        <span id="soundIcon">🔊</span>
-                    </button>
-                </div>
-            </header>
-
-            <!-- CORPO INTERNO: TABULEIRO QUÍMICO + RECEITUÁRIO -->
-            <div class="card-body">
-                <!-- TABULEIRO CENTRAL -->
-                <section class="board-area">
-                    <div class="canvas-frame">
-                        <canvas id="gameCanvas" width="300" height="480"></canvas>
-
-                        <!-- OVERLAY DE INÍCIO / PAUSA / GAME OVER -->
-                        <div id="boardOverlay" class="board-overlay">
-                            <span class="overlay-tag" id="overlayTag">Laboratório Interativo</span>
-                            <h2 id="overlayTitle">QuimiTetris</h2>
-                            <p id="overlayDesc">
-                                Encaixe os átomos coloridos para sintetizar moléculas do <strong>Receituário</strong> (H₂O, NaCl, CO₂, CH₄...). Gases nobres (He, Ne) são inertes e exigem linha completa!
-                            </p>
-                            <div id="overlaySummary" class="overlay-summary" style="display: none;">
-                                <div>
-                                    <span>Pontuação Final</span>
-                                    <strong id="finalScore">0</strong>
-                                </div>
-                                <div>
-                                    <span>Moléculas Formadas</span>
-                                    <strong id="finalMolecules">0</strong>
-                                </div>
-                            </div>
-                            <button type="button" id="btnStartGame" class="btn-start-overlay">Iniciar Partida</button>
-                        </div>
-                    </div>
+            <!-- COLUNA ESQUERDA: PLACAR E COMANDOS -->
+            <div class="col-left">
+                <section class="stats" aria-label="Placar">
+                    <div class="stat stat-score"><span>Pontos</span><strong id="scoreVal">0</strong></div>
+                    <div class="stat"><span>Nível</span><strong id="levelVal">1</strong></div>
+                    <div class="stat"><span>Substâncias</span><strong id="substancesVal">0</strong></div>
+                    <div class="stat"><span>Tempo</span><strong id="timerVal">00:00</strong></div>
+                    <div class="stat"><span>Chances</span><div class="hearts" id="chancesVal" role="img"></div></div>
                 </section>
 
-                <!-- PAINEL DIREITO: RECEITUÁRIO E PRÓXIMAS PEÇAS -->
-                <aside class="receituario-panel">
+                <div class="tools">
+                    <button type="button" class="btn-tool" id="btnPause" aria-label="Pausar"><svg class="icon"><use href="#i-pause"/></svg></button>
+                    <button type="button" class="btn-tool" id="btnSound" aria-label="Alternar som"><svg class="icon"><use href="#i-sound" id="soundIcon"/></svg></button>
+                    <button type="button" class="btn-tool btn-recipes" id="btnRecipes"><svg class="icon"><use href="#i-list"/></svg>Receitas</button>
+                </div>
 
-                    <div class="next-piece-box">
-                        <div class="next-piece-info">
-                            <span>Próxima Peça</span>
-                            <strong id="nextPieceLabel">Hidrogênio + Oxigênio</strong>
-                        </div>
-                        <canvas id="nextCanvas" width="96" height="46"></canvas>
-                        <button type="button" class="btn-recipes" id="btnRecipes">📖 Receitas</button>
-                    </div>
-
-                    <!-- Painel fixo no desktop, gaveta no celular -->
-                    <div class="recipes-drawer" id="recipesDrawer">
-                        <div class="receituario-header">
-                            <h2>Receituário</h2>
-                            <p>Substâncias que você pode formar</p>
-                            <button type="button" class="btn-recipes-close" id="btnCloseRecipes" aria-label="Fechar receituário">✕</button>
-                        </div>
-                        <div class="recipes-stack" id="recipesList">
-                            <!-- Renderizado dinamicamente via JS -->
-                        </div>
-                    </div>
-                </aside>
+                <section class="keys" aria-label="Comandos do teclado">
+                    <div><span><kbd>←</kbd><kbd>→</kbd></span>Mover</div>
+                    <div><span><kbd>↑</kbd><kbd>Z</kbd></span>Girar</div>
+                    <div><span><kbd>↓</kbd></span>Descer</div>
+                    <div><span><kbd>Espaço</kbd></span>Encaixar</div>
+                    <div><span><kbd>P</kbd></span>Pausar</div>
+                </section>
             </div>
+
+            <!-- TABULEIRO -->
+            <section class="board-area">
+                <div class="status-pill" id="statusPill" role="status"><span id="statusText">Pronto para sintetizar</span></div>
+                <div class="canvas-frame">
+                    <canvas id="gameCanvas"></canvas>
+
+                    <!-- Início / pausa / fim de jogo -->
+                    <div id="boardOverlay" class="board-overlay">
+                        <span class="overlay-tag" id="overlayTag">Laboratório Interativo</span>
+                        <h2 id="overlayTitle">Vamos sintetizar?</h2>
+                        <p id="overlayDesc">
+                            Junte átomos para formar as substâncias do receituário. O átomo central precisa tocar todos os outros. Gases nobres (He, Ne) só saem quando a linha fica completa.
+                        </p>
+                        <div id="overlaySummary" class="overlay-summary" hidden>
+                            <div><span>Pontuação</span><strong id="finalScore">0</strong></div>
+                            <div><span>Substâncias</span><strong id="finalSubstances">0</strong></div>
+                        </div>
+                        <button type="button" id="btnStartGame" class="btn-primary">Iniciar partida</button>
+                        <button type="button" id="btnRestart" class="btn-secondary" hidden>Reiniciar partida</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- COLUNA DIREITA: PRÓXIMA PEÇA E RECEITUÁRIO -->
+            <aside class="col-right">
+                <div class="next-piece-box">
+                    <div class="next-piece-info">
+                        <span>Próxima peça</span>
+                        <strong id="nextPieceLabel"></strong>
+                    </div>
+                    <canvas id="nextCanvas"></canvas>
+                </div>
+
+                <!-- Painel fixo no desktop, gaveta no celular -->
+                <div class="recipes-drawer" id="recipesDrawer">
+                    <div class="receituario-header">
+                        <h2>Receituário</h2>
+                        <button type="button" class="btn-tool btn-recipes-close" id="btnCloseRecipes" aria-label="Fechar receituário"><svg class="icon"><use href="#i-close"/></svg></button>
+                    </div>
+                    <div class="recipes-grid" id="recipesList"><!-- Preenchido via JS --></div>
+                </div>
+            </aside>
         </main>
 
-        <!-- BOTÕES DE CONTROLE E PEÇAS DISPONÍVEIS (ABAIXO DO CARTÃO BRANCO) -->
-        <section class="controls-section">
-            <div class="action-buttons-row">
-                <button type="button" class="btn-action" id="btnLeft" aria-label="Mover Esquerda"><span>⬅</span> <span class="btn-label">Mover Esquerda</span></button>
-                <button type="button" class="btn-action" id="btnRight" aria-label="Mover Direita"><span class="btn-label">Mover Direita</span> <span>➡</span></button>
-                <button type="button" class="btn-action" id="btnRotate" aria-label="Girar Peça"><span>↻</span> <span class="btn-label">Girar Peça</span></button>
-                <button type="button" class="btn-action" id="btnDown" aria-label="Descer Rápido"><span>⬇</span> <span class="btn-label">Descer Rápido</span></button>
-                <button type="button" class="btn-action" id="btnDrop" aria-label="Encaixar Agora"><span>⏬</span> <span class="btn-label">Encaixar Agora</span></button>
-                <button type="button" class="btn-action secondary" id="btnPause" aria-label="Pausar"><span>⏸</span> <span class="btn-label">Pausar</span></button>
-                <button type="button" class="btn-action secondary" id="btnRestart" aria-label="Reiniciar"><span>🔄</span> <span class="btn-label">Reiniciar</span></button>
-            </div>
+        <!-- CONTROLES DE TOQUE -->
+        <div class="touch-controls">
+            <button type="button" class="btn-touch" id="btnLeft" aria-label="Mover para a esquerda"><svg class="icon"><use href="#i-left"/></svg></button>
+            <button type="button" class="btn-touch" id="btnRight" aria-label="Mover para a direita"><svg class="icon"><use href="#i-right"/></svg></button>
+            <button type="button" class="btn-touch" id="btnDown" aria-label="Descer"><svg class="icon"><use href="#i-down"/></svg></button>
+            <button type="button" class="btn-touch" id="btnDrop" aria-label="Encaixar"><svg class="icon"><use href="#i-drop"/></svg></button>
+            <button type="button" class="btn-touch main" id="btnRotate" aria-label="Girar"><svg class="icon"><use href="#i-rotate"/></svg></button>
+        </div>
 
-            <div class="available-pieces-area">
-                <span class="available-label">Peças Disponíveis (Elementos Químicos)</span>
-                <div class="element-tiles-row" id="availableTilesRow">
-                    <!-- Preenchido via JS com os 11 blocos coloridos -->
-                </div>
-            </div>
-        </section>
+        <!-- LEGENDA DOS ELEMENTOS -->
+        <section class="elements-legend" id="elementsLegend" aria-label="Elementos químicos"><!-- Preenchido via JS --></section>
     </div>
 
     <!-- RODAPÉ INSTITUCIONAL UNIFAP -->
