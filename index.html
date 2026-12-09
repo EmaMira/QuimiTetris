@@ -49,6 +49,13 @@
                     <button type="button" class="btn-tool btn-recipes" id="btnRecipes"><svg class="icon"><use href="#i-list"/></svg>Receitas</button>
                 </div>
 
+                <section class="mission" aria-label="Missão atual">
+                    <span>Missão</span>
+                    <strong id="missionText"></strong>
+                    <div class="mission-track"><div id="missionBar"></div></div>
+                    <small id="missionCount"></small>
+                </section>
+
                 <section class="keys" aria-label="Comandos do teclado">
                     <div><span><kbd>←</kbd><kbd>→</kbd></span>Mover</div>
                     <div><span><kbd>↑</kbd><kbd>Z</kbd></span>Girar</div>
@@ -68,12 +75,15 @@
                     <div id="boardOverlay" class="board-overlay">
                         <span class="overlay-tag" id="overlayTag">Laboratório Interativo</span>
                         <h2 id="overlayTitle">Vamos sintetizar?</h2>
+                        <div id="overlayElements" class="overlay-elements" hidden></div>
                         <p id="overlayDesc">
-                            Junte átomos para formar as substâncias do receituário. O átomo central precisa tocar todos os outros. Gases nobres (He, Ne) só saem quando a linha fica completa.
+                            Junte átomos para formar as substâncias do receituário. O átomo central precisa tocar todos os outros. Cumpra a missão de cada nível para liberar novos elementos.
                         </p>
+                        <p id="overlayMission" class="overlay-mission" hidden></p>
                         <div id="overlaySummary" class="overlay-summary" hidden>
                             <div><span>Pontuação</span><strong id="finalScore">0</strong></div>
                             <div><span>Substâncias</span><strong id="finalSubstances">0</strong></div>
+                            <div><span>Nível</span><strong id="finalLevel">1</strong></div>
                         </div>
                         <button type="button" id="btnStartGame" class="btn-primary">Iniciar partida</button>
                         <button type="button" id="btnRestart" class="btn-secondary" hidden>Reiniciar partida</button>
@@ -177,6 +187,7 @@
     <script src="js/state.js"></script>
     <script src="js/board.js"></script>
     <script src="js/chemistry.js"></script>
+    <script src="js/missions.js"></script>
     <script src="js/pieces.js"></script>
     <script src="js/render.js"></script>
     <script src="js/ui.js"></script>

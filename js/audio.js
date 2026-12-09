@@ -45,6 +45,9 @@ class SoundManager {
         this.beep(523, 'sine', 0.14, 0.11, 0.08);
         this.beep(659, 'sine', 0.28, 0.13, 0.16);
     }
+    levelUp() {
+        [523, 659, 784, 1047].forEach((freq, i) => this.beep(freq, 'triangle', 0.22, 0.11, i * 0.09));
+    }
     hurt() {
         this.beep(220, 'sawtooth', 0.22, 0.12, 0);
         this.beep(165, 'sawtooth', 0.3, 0.12, 0.14);

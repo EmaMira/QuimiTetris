@@ -7,7 +7,7 @@ const REROLL_EQUAL_CHANCE = 0.65; // evita dominós com dois átomos iguais
 const ROTATION_KICKS = [[0, 0], [-1, 0], [1, 0], [0, -1]];
 
 function pickRandomElement(excludeNoble = false) {
-    const keys = Object.keys(ELEMENTS).filter(k => !excludeNoble || !ELEMENTS[k].noble);
+    const keys = getUnlockedElements(game.level).filter(k => !excludeNoble || !ELEMENTS[k].noble);
     const total = keys.reduce((acc, k) => acc + ELEMENTS[k].weight, 0);
     let r = Math.random() * total;
     for (const k of keys) {
