@@ -5,6 +5,7 @@ const ELEMENTS = {
     O:  { symbol: 'O',  atomic: 8,  valence: '6e⁻', name: 'Oxigênio',   role: 'Não-metal (2 ligações)',    noble: false, color: '#f87171', weight: 19 },
     C:  { symbol: 'C',  atomic: 6,  valence: '4e⁻', name: 'Carbono',    role: 'Tetravalente (4 ligações)', noble: false, color: '#9aa5bd', weight: 11 },
     N:  { symbol: 'N',  atomic: 7,  valence: '5e⁻', name: 'Nitrogênio', role: 'Trivalente (3 ligações)',   noble: false, color: '#6ea0ff', weight: 9 },
+    S:  { symbol: 'S',  atomic: 16, valence: '6e⁻', name: 'Enxofre',    role: 'Não-metal (2 ligações)',    noble: false, color: '#d3b54a', weight: 5 },
     Na: { symbol: 'Na', atomic: 11, valence: '1e⁻', name: 'Sódio',      role: 'Metal Alcalino (+1)',       noble: false, metal: true, color: '#b794f6', weight: 11 },
     Cl: { symbol: 'Cl', atomic: 17, valence: '7e⁻', name: 'Cloro',      role: 'Halogênio (-1)',            noble: false, color: '#5fd38a', weight: 15 },
     K:  { symbol: 'K',  atomic: 19, valence: '1e⁻', name: 'Potássio',   role: 'Metal Alcalino (+1)',       noble: false, metal: true, color: '#f28ac8', weight: 8 },
@@ -20,6 +21,7 @@ const ION_CHARGES = { Na: 1, K: 1, Ca: 2, Mg: 2, Cl: -1, O: -2 };
 // Receituário. "center" é o átomo que precisa tocar todos os outros (nos pares, qualquer um dos dois).
 // A ordem define a prioridade: substâncias maiores primeiro.
 // "bond" é a ordem da ligação covalente (1 simples, 2 dupla, 3 tripla); "state" define o efeito visual.
+// "secret" esconde a receita até ser descoberta.
 const RECIPES = [
     { id: 'CH4', formula: 'CH₄', name: 'Metano', center: 'C', req: { C: 1, H: 4 }, points: 500, desc: 'C no centro, cercado por 4 H (covalente)',
       state: 'gas', bond: 1, fact: 'O metano é o principal componente do gás natural.' },
@@ -37,6 +39,8 @@ const RECIPES = [
       state: 'solid', fact: 'Os rótulos de adubo indicam o teor de potássio como K₂O.' },
     { id: 'H2O', formula: 'H₂O', name: 'Água', center: 'O', req: { H: 2, O: 1 }, points: 300, desc: 'O no centro, ligado a 2 H (covalente)',
       state: 'liquid', bond: 1, fact: 'A água é polar e por isso dissolve muitas substâncias.' },
+    { id: 'H2S', formula: 'H₂S', name: 'Sulfeto de Hidrogênio', center: 'S', req: { H: 2, S: 1 }, points: 300, secret: true, desc: 'S no centro, ligado a 2 H (covalente)',
+      state: 'gas', bond: 1, fact: 'É o gás com cheiro de ovo podre, um dos responsáveis pelo mau cheiro do pum.' },
     { id: 'CaO', formula: 'CaO', name: 'Óxido de Cálcio', center: 'Ca', req: { Ca: 1, O: 1 }, points: 260, desc: 'Cal virgem: Ca²⁺ + O²⁻ (iônica)',
       state: 'solid', fact: 'A cal virgem libera bastante calor ao reagir com a água.' },
     { id: 'MgO', formula: 'MgO', name: 'Óxido de Magnésio', center: 'Mg', req: { Mg: 1, O: 1 }, points: 260, desc: 'Antiácido: Mg²⁺ + O²⁻ (iônica)',

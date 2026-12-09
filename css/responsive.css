@@ -9,6 +9,11 @@
         display: none;
     }
 
+    /* Acima dos botões de toque */
+    .fart-scene {
+        bottom: 74px;
+    }
+
     .unifap-footer {
         padding-bottom: 96px;
     }
@@ -99,6 +104,10 @@
 
     .keys {
         display: none;
+    }
+
+    .fart-scene {
+        bottom: 74px;
     }
 
     /* No celular, a missão aparece na faixa acima do tabuleiro */

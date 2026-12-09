@@ -45,6 +45,40 @@ class SoundManager {
         this.beep(523, 'sine', 0.14, 0.11, 0.08);
         this.beep(659, 'sine', 0.28, 0.13, 0.16);
     }
+    // Som grave e tremido, que desce de tom
+    fart(delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const duration = 1.1;
+        const osc = this.ctx.createOscillator();
+        const flutter = this.ctx.createOscillator();
+        const flutterDepth = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(120, t);
+        osc.frequency.linearRampToValueAtTime(150, t + 0.15);
+        osc.frequency.exponentialRampToValueAtTime(55, t + duration);
+        flutter.type = 'square';
+        flutter.frequency.setValueAtTime(32, t);
+        flutter.frequency.linearRampToValueAtTime(14, t + duration);
+        flutterDepth.gain.value = 22;
+        filter.type = 'lowpass';
+        filter.frequency.value = 650;
+        gain.gain.setValueAtTime(0.3, t);
+        gain.gain.setValueAtTime(0.3, t + duration * 0.6);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+        flutter.connect(flutterDepth).connect(osc.frequency);
+        osc.connect(filter).connect(gain).connect(this.ctx.destination);
+        for (const node of [osc, flutter]) {
+            node.start(t);
+            node.stop(t + duration);
+        }
+    }
     levelUp() {
         [523, 659, 784, 1047].forEach((freq, i) => this.beep(freq, 'triangle', 0.22, 0.11, i * 0.09));
     }

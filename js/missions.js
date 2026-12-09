@@ -5,7 +5,7 @@ const isIonic = hasMetal; // neste receituário, todo composto com metal é iôn
 const isCovalent = recipe => !isIonic(recipe);
 const isOxide = recipe => hasMetal(recipe) && Boolean(recipe.req.O);
 const isOneOf = (...ids) => ({ id }) => ids.includes(id);
-const isLargeMolecule = isOneOf('H2O', 'CO2', 'NH3', 'CH4');
+const isLargeMolecule = isOneOf('H2O', 'CO2', 'NH3', 'CH4', 'H2S');
 
 // Uma missão conta substâncias ("counts") ou gases nobres liberados ("nobles").
 const LEVELS = [
@@ -18,6 +18,7 @@ const LEVELS = [
     {
         title: 'Carbono',
         elements: ['C'],
+        secretElements: ['S'], // começa a cair sem ser anunciado
         lesson: 'O carbono faz quatro ligações. Entre dois oxigênios, ele forma o gás carbônico.',
         mission: { text: 'Forme gás carbônico (CO₂)', target: 2, counts: isOneOf('CO2') }
     },
@@ -71,7 +72,7 @@ const EXTRA_MISSIONS = [
 ];
 
 function getUnlockedElements(level) {
-    return LEVELS.slice(0, level).flatMap(({ elements }) => elements);
+    return LEVELS.slice(0, level).flatMap(({ elements, secretElements = [] }) => [...elements, ...secretElements]);
 }
 
 function isRecipeUnlocked(recipe, level) {
