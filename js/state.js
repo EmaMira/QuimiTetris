@@ -7,8 +7,9 @@ const BOARD_WIDTH = COLS * CELL_SIZE;
 const BOARD_HEIGHT = ROWS * CELL_SIZE;
 
 const MAX_CHANCES = 3;
-const MOLECULES_PER_LEVEL = 5;
-const LINE_POINTS = 200;
+const SUBSTANCES_PER_LEVEL = 5;
+const NOBLE_POINTS = 100; // por gás nobre liberado em uma linha completa
+const MAX_COMBO = 4; // multiplicador máximo ao reagir várias substâncias juntas
 
 // Tempo (ms) entre cada descida automática da peça
 const DROP_INTERVAL_START = 850;
@@ -33,11 +34,12 @@ const game = {
     board: createEmptyBoard(),
     activePiece: null,
     nextPiece: null,
+    reactions: [], // substâncias prontas para reagir
     highlightedCells: new Set(),
     popups: [],
     score: 0,
     level: 1,
-    molecules: 0,
+    substances: 0,
     chances: MAX_CHANCES,
     elapsedMs: 0,
     dropCounter: 0,
@@ -49,11 +51,12 @@ function resetGameState() {
     game.board = createEmptyBoard();
     game.activePiece = createPiece();
     game.nextPiece = createPiece();
+    game.reactions = [];
     game.highlightedCells.clear();
     game.popups = [];
     game.score = 0;
     game.level = 1;
-    game.molecules = 0;
+    game.substances = 0;
     game.chances = MAX_CHANCES;
     game.elapsedMs = 0;
     game.dropCounter = 0;

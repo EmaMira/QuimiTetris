@@ -52,6 +52,11 @@ function clearCells(board, cells) {
     for (const { r, c } of cells) board[r][c] = null;
 }
 
+// Gases nobres que podem ser liberados: só os que estão em linhas completas
+function getNobleCellsInRows(board, rows) {
+    return cellsOfRows(rows).filter(({ r, c }) => ELEMENTS[board[r][c]].noble);
+}
+
 function cellsOfRows(rows) {
     return rows.flatMap(r => Array.from({ length: COLS }, (_, c) => ({ r, c })));
 }

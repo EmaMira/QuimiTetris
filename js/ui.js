@@ -31,7 +31,7 @@ function initUILists() {
 function updateHUD() {
     document.getElementById('scoreVal').textContent = game.score;
     document.getElementById('levelVal').textContent = game.level;
-    document.getElementById('moleculesVal').textContent = game.molecules;
+    document.getElementById('substancesVal').textContent = game.substances;
     document.getElementById('chancesVal').textContent =
         '❤️'.repeat(game.chances) + '🤍'.repeat(MAX_CHANCES - game.chances);
     updateTimerDisplay();
@@ -53,7 +53,7 @@ function showOverlay(tag, title, desc, btnText, showStats) {
     document.getElementById('btnStartGame').textContent = btnText;
     document.getElementById('overlaySummary').style.display = showStats ? 'grid' : 'none';
     document.getElementById('finalScore').textContent = game.score;
-    document.getElementById('finalMolecules').textContent = game.molecules;
+    document.getElementById('finalSubstances').textContent = game.substances;
     document.getElementById('boardOverlay').classList.remove('hidden');
 }
 
@@ -70,18 +70,30 @@ function setStatusBanner(msg, isReaction = false) {
     pill.classList.toggle('reaction-active', isReaction);
     statusTimeout = setTimeout(() => {
         pill.classList.remove('reaction-active');
-        if (game.status === STATE.PLAYING) text.textContent = 'Sintetizando Moléculas...';
+        if (game.status === STATE.PLAYING) text.textContent = 'Monte e faça reagir!';
     }, 2200);
 }
 
 let recipeTimeout = null;
-function highlightRecipe(id) {
+function highlightRecipes(ids) {
     clearTimeout(recipeTimeout);
-    document.querySelectorAll('.recipe-row.highlighted').forEach(el => el.classList.remove('highlighted'));
-    const card = document.getElementById(`recipe-${id}`);
-    void card.offsetWidth; // reinicia a animação se a receita se repetir
-    card.classList.add('highlighted');
-    recipeTimeout = setTimeout(() => card.classList.remove('highlighted'), 1800);
+    const clear = () => document.querySelectorAll('.recipe-row.highlighted').forEach(el => el.classList.remove('highlighted'));
+    clear();
+    for (const id of ids) {
+        const card = document.getElementById(`recipe-${id}`);
+        void card.offsetWidth; // reinicia a animação se a receita se repetir
+        card.classList.add('highlighted');
+    }
+    recipeTimeout = setTimeout(clear, 1800);
+}
+
+// Mostra no botão Reagir quais substâncias estão prontas
+function updateReactButton() {
+    const formulas = game.reactions.map(({ recipe }) => recipe.formula);
+    const extra = formulas.length > 3 ? ` +${formulas.length - 3}` : '';
+    document.getElementById('reactLabel').textContent =
+        formulas.length ? `Reagir: ${formulas.slice(0, 3).join(', ')}${extra}` : 'Reagir';
+    document.getElementById('btnReact').classList.toggle('ready', formulas.length > 0);
 }
 
 // Gaveta de receitas (celular): pausa ao abrir e retoma ao fechar

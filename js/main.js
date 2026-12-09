@@ -25,6 +25,7 @@ function gameLoop(timestamp) {
 initUILists();
 setupKeyboard();
 setupButtons();
+setupMouse();
 setupTouch();
 setupAutoPause();
 game.nextPiece = createPiece();

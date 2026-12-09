@@ -77,8 +77,8 @@
 
     /* O tabuleiro ocupa a altura que sobra na tela */
     #gameCanvas {
-        width: clamp(200px, calc((100vh - 285px) * 0.625), min(400px, calc(100vw - 38px)));
-        width: clamp(200px, calc((100svh - 285px) * 0.625), min(400px, calc(100vw - 38px)));
+        width: clamp(200px, calc((100vh - 332px) * 0.625), min(400px, calc(100vw - 38px)));
+        width: clamp(200px, calc((100svh - 332px) * 0.625), min(400px, calc(100vw - 38px)));
     }
 
     .board-overlay {
@@ -115,6 +115,12 @@
         font-size: 1.15rem;
     }
 
+    .btn-react {
+        grid-column: 1 / -1;
+        min-height: 42px;
+        font-size: 0.95rem;
+    }
+
     .btn-label {
         display: none;
     }
@@ -122,7 +128,7 @@
     .unifap-footer {
         flex-direction: column;
         text-align: center;
-        padding: 16px 16px 84px;
+        padding: 16px 16px 132px;
     }
 
     /* Gaveta de receitas */

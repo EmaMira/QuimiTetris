@@ -24,7 +24,7 @@
                 <div class="hud-group">
                     <div class="hud-pill">Pontos: <strong id="scoreVal">0</strong></div>
                     <div class="hud-pill">Nível: <strong id="levelVal">1</strong></div>
-                    <div class="hud-pill">Moléculas: <strong id="moleculesVal">0</strong></div>
+                    <div class="hud-pill">Substâncias: <strong id="substancesVal">0</strong></div>
                 </div>
 
                 <div class="status-pill" id="statusPill">
@@ -53,7 +53,7 @@
                             <span class="overlay-tag" id="overlayTag">Laboratório Interativo</span>
                             <h2 id="overlayTitle">QuimiTetris</h2>
                             <p id="overlayDesc">
-                                Encaixe os átomos coloridos para sintetizar moléculas do <strong>Receituário</strong> (H₂O, NaCl, CO₂, CH₄...). Gases nobres (He, Ne) são inertes e exigem linha completa!
+                                Monte substâncias do <strong>Receituário</strong>: o átomo central deve tocar os outros. Quando brilharem, pressione <strong>Reagir</strong> (E) ou toque nelas. Várias juntas multiplicam os pontos! Gases nobres (He, Ne) só saem com a linha completa.
                             </p>
                             <div id="overlaySummary" class="overlay-summary" style="display: none;">
                                 <div>
@@ -61,8 +61,8 @@
                                     <strong id="finalScore">0</strong>
                                 </div>
                                 <div>
-                                    <span>Moléculas Formadas</span>
-                                    <strong id="finalMolecules">0</strong>
+                                    <span>Substâncias Formadas</span>
+                                    <strong id="finalSubstances">0</strong>
                                 </div>
                             </div>
                             <button type="button" id="btnStartGame" class="btn-start-overlay">Iniciar Partida</button>
@@ -100,6 +100,7 @@
         <!-- BOTÕES DE CONTROLE E PEÇAS DISPONÍVEIS (ABAIXO DO CARTÃO BRANCO) -->
         <section class="controls-section">
             <div class="action-buttons-row">
+                <button type="button" class="btn-action btn-react" id="btnReact"><span>⚗️</span> <span id="reactLabel">Reagir</span></button>
                 <button type="button" class="btn-action" id="btnLeft" aria-label="Mover Esquerda"><span>⬅</span> <span class="btn-label">Mover Esquerda</span></button>
                 <button type="button" class="btn-action" id="btnRight" aria-label="Mover Direita"><span class="btn-label">Mover Direita</span> <span>➡</span></button>
                 <button type="button" class="btn-action" id="btnRotate" aria-label="Girar Peça"><span>↻</span> <span class="btn-label">Girar Peça</span></button>

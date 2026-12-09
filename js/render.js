@@ -19,6 +19,7 @@ function drawBoard(deltaTime) {
     ctx.clearRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
     drawGrid();
     drawFixedAtoms();
+    drawReadyReactions();
     drawActivePiece();
     drawPopups(deltaTime);
 }
@@ -56,9 +57,35 @@ function drawFixedAtoms() {
     }
 }
 
+// Contorno pulsante e ligações nas substâncias prontas para reagir
+function drawReadyReactions() {
+    ctx.save();
+    ctx.strokeStyle = '#16a34a';
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = 0.75 + 0.25 * Math.sin(performance.now() / 180);
+    for (const { cells } of game.reactions) {
+        const [center, ...others] = cells;
+        ctx.lineWidth = 3;
+        for (const { r, c } of cells) {
+            roundRect(ctx, c * CELL_SIZE + 2, r * CELL_SIZE + 2, CELL_SIZE - 4, CELL_SIZE - 4, 6);
+            ctx.stroke();
+        }
+        // Traço curto sobre a divisa entre o átomo central e cada vizinho
+        ctx.lineWidth = 6;
+        for (const { r, c } of others) {
+            const x = ((center.c + c) / 2 + 0.5) * CELL_SIZE;
+            const y = ((center.r + r) / 2 + 0.5) * CELL_SIZE;
+            const dx = (c - center.c) * 4;
+            const dy = (r - center.r) * 4;
+            drawLine(x - dx, y - dy, x + dx, y + dy);
+        }
+    }
+    ctx.restore();
+}
+
 function drawActivePiece() {
     const piece = game.activePiece;
-    if (!piece || (game.status !== STATE.PLAYING && game.status !== STATE.PAUSED)) return;
+    if (!piece) return;
 
     for (const { r, c, el } of getLandingCells(game.board, piece)) drawCell(r, c, el, true);
     for (const b of piece.blocks) drawCell(piece.y + b.dy, piece.x + b.dx, b.el);

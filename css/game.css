@@ -521,3 +521,15 @@
 .btn-recipes-close {
     display: none;
 }
+
+/* Botão Reagir: verde quando há substâncias prontas */
+.btn-react {
+    flex-basis: 100%;
+    justify-content: center;
+    background: #66718f;
+}
+
+.btn-react.ready,
+.btn-react.ready:hover {
+    background: #15803d;
+}

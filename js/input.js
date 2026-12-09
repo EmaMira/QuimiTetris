@@ -9,7 +9,8 @@ const KEY_ACTIONS = {
     KeyS: softDrop,
     ArrowUp: rotatePiece,
     KeyW: rotatePiece,
-    Space: hardDrop
+    Space: hardDrop,
+    KeyE: reactAll
 };
 
 function setupKeyboard() {
@@ -29,7 +30,7 @@ function setupKeyboard() {
         const inGame = game.status === STATE.PLAYING || game.status === STATE.RESOLVING;
         if (!action || !inGame) return;
         e.preventDefault(); // impede rolar a página durante a partida
-        if (e.code === 'Space' && e.repeat) return;
+        if ((e.code === 'Space' || e.code === 'KeyE') && e.repeat) return;
         action();
     });
 }
@@ -44,6 +45,7 @@ function setupButtons() {
     };
 
     onClick('btnStartGame', () => (game.status === STATE.PAUSED ? togglePause() : startGame()));
+    onClick('btnReact', reactAll);
     onClick('btnLeft', () => movePiece(-1, 0));
     onClick('btnRight', () => movePiece(1, 0));
     onClick('btnRotate', rotatePiece);
@@ -59,7 +61,21 @@ function setupButtons() {
     });
 }
 
-// Arrastar para os lados move, tocar gira e deslizar para baixo encaixa
+// Reage a substância clicada ou tocada. Retorna false se não houver nenhuma ali.
+function reactAtPoint(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const c = Math.floor((clientX - rect.left) / rect.width * COLS);
+    const r = Math.floor((clientY - rect.top) / rect.height * ROWS);
+    return reactAt(r, c);
+}
+
+function setupMouse() {
+    canvas.addEventListener('pointerup', e => {
+        if (e.pointerType === 'mouse' && e.button === 0) reactAtPoint(e.clientX, e.clientY);
+    });
+}
+
+// Arrastar para os lados move, tocar gira (ou reage, sobre uma substância pronta) e deslizar para baixo encaixa
 function setupTouch() {
     const TAP_LIMIT = 14;
     const SWIPE_DOWN = 40;
@@ -97,7 +113,9 @@ function setupTouch() {
         const dy = e.changedTouches[0].clientY - start.y;
         start = null;
         if (dragged) return;
-        if (Math.abs(dx) < TAP_LIMIT && Math.abs(dy) < TAP_LIMIT) rotatePiece();
+        if (Math.abs(dx) < TAP_LIMIT && Math.abs(dy) < TAP_LIMIT) {
+            if (!reactAtPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY)) rotatePiece();
+        }
         else if (dy > SWIPE_DOWN && dy > Math.abs(dx)) hardDrop();
     }, { passive: true });
 
