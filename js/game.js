@@ -6,8 +6,10 @@ function startGame() {
     releaseAllInputs();
     renderNextPiecePreview();
     updateHUD();
+    updateMission();
+    updateUnlocked();
     hideOverlay();
-    setStatusBanner('Sintetizando');
+    setStatusBanner(getMissionText());
     game.status = STATE.PLAYING;
 }
 
@@ -46,8 +48,12 @@ async function lockAndEvaluate() {
     await resolveReactions(runId);
     if (runId !== game.runId) return; // o jogador reiniciou durante a animação
 
+    const leveledUp = isMissionComplete();
+    if (leveledUp) completeMission();
+
     updateHUD();
     spawnNextPiece();
+    if (leveledUp && game.status !== STATE.GAMEOVER) announceLevel();
 }
 
 async function resolveReactions(runId) {
@@ -99,8 +105,7 @@ function scoreReactions(reactions, combo) {
     }
     game.score += total;
     game.substances += reactions.length;
-    game.level = Math.floor(game.substances / SUBSTANCES_PER_LEVEL) + 1;
-    game.dropInterval = Math.max(DROP_INTERVAL_MIN, DROP_INTERVAL_START - (game.level - 1) * DROP_INTERVAL_STEP);
+    countSubstances(reactions.map(({ recipe }) => recipe));
 
     sound.reaction(combo);
     highlightRecipes(reactions.map(({ recipe }) => recipe.id));
@@ -111,6 +116,7 @@ function scoreReactions(reactions, combo) {
 function scoreNobleGases(cells, combo) {
     const gained = cells.length * NOBLE_POINTS * combo;
     game.score += gained;
+    countNobleGases(cells.length);
     sound.lineClear();
     setStatusBanner('Gás nobre liberado', true);
     addPopup(cells, `Gás nobre +${gained}`);

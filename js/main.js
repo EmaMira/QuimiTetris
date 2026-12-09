@@ -23,7 +23,10 @@ setupKeyboard();
 setupButtons();
 setupTouch();
 setupAutoPause();
+setLevel(1);
 updateHUD();
+updateMission();
+updateUnlocked();
 game.nextPiece = createPiece();
 renderStaticDrawings();
 document.fonts.ready.then(renderStaticDrawings); // redesenha com as fontes carregadas

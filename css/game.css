@@ -500,3 +500,65 @@ kbd {
     transform: scale(0.95);
     filter: brightness(0.88);
 }
+
+/* ==========================================================================
+   MISSÕES E PROGRESSÃO
+   ========================================================================== */
+.mission {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--pill-bg);
+}
+
+.mission span,
+.mission small {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.mission strong {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--navy-dark);
+}
+
+.mission-track {
+    height: 8px;
+    margin: 9px 0 5px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--grid-line);
+}
+
+#missionBar {
+    height: 100%;
+    background: #15803d;
+    transition: width 0.3s;
+}
+
+.overlay-elements {
+    display: flex;
+    gap: 8px;
+}
+
+.overlay-elements canvas {
+    width: 52px;
+    height: 52px;
+}
+
+.board-overlay .overlay-mission {
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.recipe.locked,
+.element.locked {
+    opacity: 0.35;
+}

@@ -101,6 +101,11 @@
         display: none;
     }
 
+    /* No celular, a missão aparece na faixa acima do tabuleiro */
+    .mission {
+        display: none;
+    }
+
     .btn-recipes {
         display: inline-flex;
         padding: 0 10px;

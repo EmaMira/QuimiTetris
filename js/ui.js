@@ -53,7 +53,7 @@ function updateTimerDisplay() {
     if (el.textContent !== text) el.textContent = text;
 }
 
-function showOverlay(tag, title, desc, btnText, { summary = false, restart = false } = {}) {
+function showOverlay(tag, title, desc, btnText, { summary = false, restart = false, elements = [], mission = '' } = {}) {
     document.getElementById('overlayTag').textContent = tag;
     document.getElementById('overlayTitle').textContent = title;
     document.getElementById('overlayDesc').textContent = desc;
@@ -62,7 +62,37 @@ function showOverlay(tag, title, desc, btnText, { summary = false, restart = fal
     document.getElementById('overlaySummary').hidden = !summary;
     document.getElementById('finalScore').textContent = game.score.toLocaleString('pt-BR');
     document.getElementById('finalSubstances').textContent = game.substances;
+    document.getElementById('finalLevel').textContent = game.level;
+    showNewElements(elements);
+    document.getElementById('overlayMission').hidden = !mission;
+    document.getElementById('overlayMission').textContent = mission;
     document.getElementById('boardOverlay').classList.remove('hidden');
+}
+
+function showNewElements(elements) {
+    const container = document.getElementById('overlayElements');
+    container.hidden = elements.length === 0;
+    container.innerHTML = elements.map(() => '<canvas></canvas>').join('');
+    container.querySelectorAll('canvas').forEach((el, i) => drawAtom(setupCanvas(el, 52, 52), 0, 0, 52, elements[i]));
+}
+
+function updateMission() {
+    const { text, target } = game.mission;
+    document.getElementById('missionText').textContent = text;
+    document.getElementById('missionCount').textContent = `${game.missionProgress} de ${target}`;
+    document.getElementById('missionBar').style.width = `${game.missionProgress / target * 100}%`;
+}
+
+// Apaga da legenda e do receituário o que ainda não foi liberado
+function updateUnlocked() {
+    const unlocked = getUnlockedElements(game.level);
+    for (const el of Object.keys(ELEMENTS)) {
+        document.getElementById(`element-${el}`).classList.toggle('locked', !unlocked.includes(el));
+    }
+    for (const recipe of RECIPES) {
+        const card = document.getElementById(`recipe-${recipe.id}`);
+        card.classList.toggle('locked', !isRecipeUnlocked(recipe, game.level));
+    }
 }
 
 function hideOverlay() {
@@ -78,7 +108,7 @@ function setStatusBanner(msg, isReaction = false) {
     pill.classList.toggle('reaction-active', isReaction);
     statusTimeout = setTimeout(() => {
         pill.classList.remove('reaction-active');
-        if (game.status === STATE.PLAYING) text.textContent = 'Sintetizando';
+        if (game.status === STATE.PLAYING) text.textContent = getMissionText();
     }, 2200);
 }
 

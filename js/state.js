@@ -7,7 +7,7 @@ const BOARD_WIDTH = COLS * CELL_SIZE;
 const BOARD_HEIGHT = ROWS * CELL_SIZE;
 
 const MAX_CHANCES = 3;
-const SUBSTANCES_PER_LEVEL = 5;
+const MISSION_POINTS = 500; // bônus por missão, multiplicado pelo nível
 const NOBLE_POINTS = 100; // por gás nobre liberado em uma linha completa
 
 // Tempo (ms) entre cada descida automática da peça
@@ -49,6 +49,8 @@ const game = {
     fallStart: 0,
     score: 0,
     level: 1,
+    mission: null,
+    missionProgress: 0,
     substances: 0,
     chances: MAX_CHANCES,
     elapsedMs: 0,
@@ -60,6 +62,7 @@ const game = {
 
 function resetGameState() {
     game.runId++;
+    setLevel(1); // antes das peças, pois define os elementos sorteados
     game.board = createEmptyBoard();
     game.activePiece = createPiece();
     game.nextPiece = createPiece();
@@ -69,11 +72,9 @@ function resetGameState() {
     game.particles = [];
     game.falls.clear();
     game.score = 0;
-    game.level = 1;
     game.substances = 0;
     game.chances = MAX_CHANCES;
     game.elapsedMs = 0;
-    game.dropInterval = DROP_INTERVAL_START;
     resetLock();
 }
 
