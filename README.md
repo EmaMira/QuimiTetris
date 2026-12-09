@@ -69,6 +69,7 @@ Existe uma substância que não aparece no receituário até ser descoberta.
 - **Geometria:** o átomo central precisa tocar todos os outros.
 - **Receitas novas:** CaCl₂, MgCl₂, Na₂O, K₂O, SO₂ e Na₂S, somando 19, mais uma secreta.
 - **Termos corrigidos:** "Substâncias" no placar em vez de "Moléculas", e HCl como "Cloreto de Hidrogênio".
+- **Receituário por nível:** mostra só as fórmulas que já dá para montar.
 - **Receitas mais claras:** cada uma mostra a posição dos átomos e o tipo de ligação.
 - **Ligações visíveis:** traços simples, duplos ou triplos nas covalentes; elétrons transferidos e cargas dos íons nas iônicas.
 
@@ -81,7 +82,7 @@ Existe uma substância que não aparece no receituário até ser descoberta.
 - **Progressão:** os elementos são liberados aos poucos, com uma explicação curta a cada novidade.
 - **Receita secreta:** uma substância escondida, com uma surpresa para quem a descobrir.
 - **Quiz da última chance:** 3 perguntas; com 2 acertos, o jogador volta com 1 chance, uma vez por partida.
-- **Relatório final:** pontos, nível, tempo, substâncias formadas e uma curiosidade.
+- **Relatório final:** pontos, nível, tempo, substâncias formadas, revisão dos erros do quiz e uma curiosidade.
 - **Gravidade:** os átomos caem assim que a peça encaixa.
 - **Linha completa:** remove só os gases nobres.
 
