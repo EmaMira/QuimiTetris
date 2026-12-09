@@ -10,11 +10,14 @@ Baixe o projeto e abra o arquivo `index.html` no navegador. Não é preciso inst
 
 ## Como jogar
 
+Na primeira partida, um tutorial de três passos ensina a montar a água. Dá para pular e rever depois em "Ver tutorial".
+
 - Junte átomos vizinhos para formar as substâncias do receituário. O **átomo central precisa tocar todos os outros**: H–O–H forma água, mas O–H–H não.
 - As reações são automáticas, e reações em cadeia multiplicam os pontos.
 - Gases nobres (He e Ne) não reagem: só saem quando a linha fica completa.
 - Cumpra a missão de cada nível para avançar.
 - Você tem 3 chances. Ao perder a última, pode ganhar mais uma no quiz.
+- O recorde (melhor pontuação e maior nível) fica salvo no navegador.
 
 ### Controles
 
@@ -70,6 +73,8 @@ Existe uma substância que não aparece no receituário até ser descoberta.
 
 ### Mecânica
 
+- **Tutorial:** três passos jogáveis na primeira partida, com explicação a cada erro.
+- **Recorde:** melhor pontuação e maior nível salvos no navegador, com aviso de "Novo recorde!".
 - **Missões:** 8 níveis com objetivos próprios e, depois, missões sorteadas sem fim.
 - **Progressão:** os elementos são liberados aos poucos, com uma explicação curta a cada novidade.
 - **Receita secreta:** uma substância escondida, com uma surpresa para quem a descobrir.
@@ -106,7 +111,7 @@ Existe uma substância que não aparece no receituário até ser descoberta.
 
 ### Código
 
-- O arquivo único de 1.721 linhas foi dividido em 14 arquivos JavaScript e 3 de CSS.
+- O arquivo único de 1.721 linhas foi dividido em 17 arquivos JavaScript e 3 de CSS.
 
 ## Organização do código
 
@@ -121,7 +126,10 @@ O jogo usa HTML, CSS e JavaScript puros.
 | `js/state.js` | Configurações (velocidade, chances, pontos) e estado da partida |
 | `js/board.js` | Colisão, gravidade e linhas |
 | `js/chemistry.js` | Detecção das substâncias formadas |
+| `js/tutorial.js` | Tutorial |
+| `js/record.js` | Recorde |
 | `js/secret.js` | Receita secreta |
+| `js/storage.js` | Dados salvos no navegador |
 | `js/pieces.js` | Sorteio e movimento das peças |
 | `js/game.js` | Fluxo da partida e pontuação |
 | `js/render.js` | Desenho do tabuleiro e animações |
